@@ -265,6 +265,7 @@ tr.orphan>td{box-shadow:inset 0 -2px 0 #e8a000}
     <p>版面（左右頁分欄、分頁、重複表頭、紙張邊界、列高欄寬字型框線）<br>全部從檔案的列印設定讀出來</p>
   </div>
   <div id="err" class="dyn"></div>
+  <p class="dyn">範例：<button data-ex="03-參考-of-06-固資成本效益.xlsx">固定資產計畫及成本效益分析綜計表</button> <button data-ex="03-參考-OF-05-固資來源.xlsx">固定資產建設改良擴充與資金來源綜計表</button></p>
   <small>只吃 .xlsx。舊的 .xls 請先在 Excel 裡「另存新檔 → Excel 活頁簿 (.xlsx)」，或用 <b>xls2spread.py</b>轉。<br>檔案不會上傳，全部在你這台電腦的瀏覽器裡處理。</small>
   <input type="file" id="file" accept=".xlsx" hidden>
 </div>
@@ -1194,6 +1195,11 @@ function showNotice(html, auto){
 const zone = $('zone');
 zone.onclick = () => $('file').click();
 $('file').onchange = e => { if (e.target.files[0]) load(e.target.files[0]); };
+// 範例：samples/ 裡的實際預算表，按了就下載並直接載入
+document.querySelectorAll('[data-ex]').forEach(btn => btn.onclick = async () => {
+  try { const n = btn.dataset.ex, r = await fetch('samples/' + encodeURIComponent(n)); if (!r.ok) throw Error(r.status);
+    load(new File([await r.blob()], n)); }
+  catch (e) { $('err').textContent = T('範例下載失敗：','Could not fetch the sample: ') + e.message; } });
 function warnUnload(e){ e.preventDefault(); }   // 具名 → 重複 addEventListener 不會疊加
 ['dragenter','dragover'].forEach(ev => document.addEventListener(ev, e => {
   e.preventDefault(); if ($('drop').classList.contains('hide')) return; zone.classList.add('on');

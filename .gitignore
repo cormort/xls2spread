@@ -3,3 +3,6 @@
 *.xls
 out.html
 .DS_Store
+
+# 範例檔要入庫
+!samples/*.xlsx
