@@ -168,11 +168,11 @@ automatically.
 | A page looks crowded on top, empty at the bottom | "This page → Even heights" spreads the leftover space across that page's rows ("All pages → Even heights" does the lot) |
 | More air between rows | The "Row spacing" slider, applied to every page |
 | Document-wide | Scale, row spacing, line height, font size, rule-to-rule height, last-page bottom rule |
-| On-screen zoom | Under View → Zoom on the left: **Fit width** (the whole spread, gutter and ruler included, fills the window), **Fit height** (one page fills it), **Custom** (drag the slider). It re-fits when the window changes and centres itself when the spread is narrower than the window. Screen only — printing is always full size |
+| On-screen zoom | In the toolbar: **Fit width** (the whole spread, gutter and ruler included, fills the window), **Fit height** (one page fills it), **Custom** (drag the slider). It re-fits when the window changes and centres itself when the spread is narrower than the window. Screen only — printing is always full size |
 | Back to Excel | "Export xlsx" writes the row heights and breaks into the original file |
-| Forgot how something works | "How to use" on the toolbar opens a cheat sheet you can copy |
+| Forgot how something works | "Help" on the toolbar opens a cheat sheet you can copy |
 | Want to take a change back | ⌘Z / Ctrl+Z to undo, ⇧⌘Z to redo; deleting a row and dragging to reorder are not undoable |
-| Saving | Automatic, in the browser; "Export settings" saves a json you can carry around |
+| Saving | Automatic, in the browser, including deleted and reordered rows and a range or header row you set by hand; "Export settings" saves a json you can carry around. If a file with the same name has changed, edits and notes that no longer match fall back to the new file and you are told how many |
 
 The same row is always the same height on both pages (one value applied to both halves),
 which is what keeps the odd and even pages aligned.
@@ -259,20 +259,24 @@ extensions, and it disappears.
 - **Cells with no alignment set**: where the source leaves alignment unset (Excel's
   "General"), left / right is guessed from the content, and those cells get a red background
   so you can confirm them by hand. Red does print, and it is in the exported xlsx too;
-  uncheck "Red" under "View" to hide it.
+  uncheck it under "Checks" to hide it.
 - **Empty cells**: cells inside the table rules with no value (fully blank spacer rows do not
   count) get a **light orange** background, and the count plus the first few addresses are
   reported on load. Orange is display only and never reaches the exported xlsx. If any are
   still on screen when you press "Print / Save PDF", you get one confirmation first (cells
-  you fill in while editing disappear from the count). Uncheck "Orange" under "View" to hide
+  you fill in while editing disappear from the count). Uncheck it under "Checks" to hide
   it.
+- **Numbers cut off by their column**: a clipped number still looks like a normal number, so it
+  gets a red underline, a count on load and a confirmation before printing. Lower
+  "Text & layout → Scale" or widen the column to fix it.
 - Two more flags work the same way: **purple** for a cell aligned differently from the rest
   of its column, **green** for a cell mixing fonts against the document's convention (hover
   to see which font). Both are on screen only.
 - The settings panel on the left is grouped by **what a control affects** — Selected row,
-  Row heights & breaks, Selected column, Totals & notes, Structure, Text, Layout, Checks,
-  View, Editing & settings. Sections collapse, and which ones you left open is remembered.
-  The toolbar across the top holds the document-wide actions: undo/redo, Print / Save PDF,
+  Row heights & breaks, Selected column, Totals & notes, Range & split, Text & layout, Checks,
+  Settings file. Sections collapse, and which ones you left open is remembered. Selected row and
+  the "This page" buttons stay disabled until you click a row.
+  The toolbar across the top holds the document-wide actions: undo/redo, Edit cells, zoom, Print / Save PDF,
   Export xlsx, New file, and the language, theme and panel toggles.
 
 ## Interface language

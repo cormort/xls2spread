@@ -60,6 +60,7 @@ body{margin:0;background:var(--ui-bg);color:var(--ui-ink);
 #zone p{margin:6px 0;font-size:13px;color:var(--ui-dim);line-height:1.7}
 #zone b{color:var(--ui-ink)}
 #err{color:var(--danger-fg);font-size:13px;white-space:pre-wrap;min-height:18px}
+#drop>p{margin:0;font-size:13px}
 #drop small{color:var(--ui-dim);font-size:12px;max-width:620px;line-height:1.8}
 /* 載入畫面上的語言鈕：沒有這條就會是瀏覽器預設外觀，深色介面下變成一塊淺灰 */
 #drop button{padding:0 12px;height:30px;font-family:inherit;font-size:12.5px;font-weight:500;
@@ -75,9 +76,18 @@ body{margin:0;background:var(--ui-bg);color:var(--ui-ink);
   background:var(--ui-side);border-right:1px solid var(--ui-line);padding:10px}
 body.sideOff #side{flex-basis:0;width:0;padding:0;border-right:0}   /* 直接寫實值：var 間接引用不會重算 flex-basis */
 body.sideOff #side>*{display:none}
-#side .sec{border:1px solid var(--ui-line);border-radius:var(--r-lg);background:var(--ui-panel);
-  padding:4px 8px 8px;margin-bottom:8px}
-#side .sec:last-child{margin-bottom:0}
+#side{font-size:12.5px}
+#side .sec{border-bottom:1px solid var(--ui-line);padding:4px 2px}
+#side .sec[open]{padding-bottom:12px}
+#side .sec:last-child{border-bottom:0}
+#side fieldset{border:0;margin:0;padding:0;min-width:0}
+/* 一行一個設定：名稱靠左、控制項與單位靠右對齊 */
+#side label.row{flex:0 0 100%;min-height:24px;white-space:normal}   /* 英文標籤較長，要能折行 */
+#side label.row>:is(input:not([type=checkbox]),select){margin-left:auto}
+#side label.row>select{max-width:150px}
+#side label.row>span{min-width:42px;text-align:right;color:var(--ui-dim)}
+#side .flag i{width:12px;height:12px;border-radius:3px;flex:none}
+#side .flag b{margin-left:auto;font-weight:500;color:var(--ui-dim)}
 #side summary{cursor:pointer;list-style:none;padding:6px 4px;font-size:12px;font-weight:600;color:var(--ui-ink);
   letter-spacing:.2px;display:flex;align-items:baseline;gap:6px;border-radius:var(--r);transition:background .15s}
 #side summary::-webkit-details-marker{display:none}
@@ -100,10 +110,12 @@ body.sideOff #side>*{display:none}
 #side .sb.grid3 .full{grid-column:1/-1}
 #side input[type=range]{width:110px}
 /* 檢視模式：三顆互斥的按鈕併成一組，生效的那一顆直接上色（不必自己猜現在是哪一種） */
-#side .sgrp{display:inline-flex;gap:2px;padding:2px;background:var(--ui-btn);border:1px solid var(--ui-btn-bd);border-radius:var(--r)}
-#side .sgrp button{height:26px;padding:0 10px;font-size:12px;border:0;background:transparent;border-radius:calc(var(--r) - 4px)}
-#side .sgrp button.active{background:var(--ui-acc);color:#fff}
-#sideTog{margin-left:auto}
+.sgrp{display:inline-flex;gap:2px;padding:2px;background:var(--ui-btn);border:1px solid var(--ui-btn-bd);border-radius:var(--r)}
+#bar .sgrp button,#side .sgrp button{height:26px;padding:0 10px;font-size:12px;border:0;background:transparent;border-radius:calc(var(--r) - 4px)}
+#bar .sgrp button.active,#side .sgrp button.active{background:var(--ui-acc);color:#fff}
+#zm{width:100px}
+#zm[hidden]{display:none}
+#fname{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* flex:0 0 auto 才會沿用 #doc 原本的 width:max-content。用 flex:1 會把 basis 變成 0，
    文件被壓成側欄剩下的寬度、右半截掉（實測內容需要 1677px 卻只給 428px） */
 #doc{flex:0 0 auto}
@@ -131,7 +143,7 @@ body.sideOff #side>*{display:none}
 #bar button:active,#side button:active{transform:scale(.97)}
 #bar button:hover,#side button:hover{background:var(--ui-btn-h)}
 #bar button.active,#side button.active{background:var(--ui-acc);border-color:transparent;color:#fff}
-/* 常用的版面動作（本頁／全部）用琥珀色，跟一般按鈕的深灰拉開距離 */
+/* 琥珀色只給「平均列高」：排版的最後一步。其他版面動作用一般按鈕，才看得出該按哪顆 */
 #bar button.act,#side button.act{background:var(--act);color:var(--act-fg);font-weight:600}
 #bar button.act:hover,#side button.act:hover{background:var(--act);opacity:.85}
 /* 輸出動作（列印／匯出）：綠色 */
@@ -143,20 +155,16 @@ body.sideOff #side>*{display:none}
 /* 編輯內容：切換型，打開時整塊變紫，一眼看得出正在編輯狀態 */
 #bar label.hot,#side label.hot{background:var(--ui-hot);border:1px solid var(--ui-hot-bd);color:var(--ui-hot-fg);border-radius:999px;padding:4px 10px;font-weight:600}
 #bar label.hot:has(input:checked),#side label.hot:has(input:checked){background:#7828C8;border-color:transparent;color:#fff}
-.grp{display:inline-flex;gap:8px;align-items:center;padding:4px 8px;background:var(--ui-panel);border-radius:var(--r-lg);border:1px solid var(--ui-line)}
+.grp{display:inline-flex;gap:6px;align-items:center}
 .grp select,#side select{background:var(--ui-btn);color:var(--ui-ink);border:1px solid var(--ui-btn-bd);border-radius:var(--r);height:30px;padding:0 8px;font-size:12.5px;max-width:100%;cursor:pointer;transition:background .15s}
 .grp select:hover,#side select:hover{background:var(--ui-btn-h)}
 .grp-title{font-size:11px;color:var(--ui-dim);font-weight:600;margin-right:2px;letter-spacing:.3px}
 .abtn{padding:0 8px!important;min-width:30px;font-size:12px;font-weight:600}
-#outGrp{margin-left:auto}
-/* 介面操作與換檔案不給膠囊底：讓「列印／匯出」那組綠色按鈕是工具列上唯一的重點，
-   次要動作只剩框線，換檔案維持紅框但獨立一區，不會跟輸出擠在一起 */
-#viewGrp,#fileGrp{background:transparent;border-color:transparent;padding-left:0;padding-right:0}
-/* 視窗變窄、工具列折行時，換檔案自己靠右對齊，不要孤零零掛在第二列的左邊 */
-#fileGrp{margin-left:auto}
+#bar{justify-content:flex-end}      /* 視窗窄到要折行時，折下去的那幾組靠右 */
+#editGrp{margin-right:auto}
 #bhint{background:transparent!important;border:1px solid var(--ui-line);border-radius:999px;height:30px;padding:0 12px;color:var(--ui-dim);font-weight:500}
 #bhint:hover{color:var(--ui-acc);border-color:var(--ui-acc)}
-/* 未設對齊的紅底提示可整批關掉（檢視群組的開關） */
+/* 底色提示可整批關掉（「檢查」那一節的開關） */
 body.hide-nofmt .nofmt{background:none!important}
 body.hide-empty td.emptycell{background:none!important}
 body.hide-mixalign td.mixalign{background:none!important}
@@ -176,8 +184,11 @@ body.hide-badfont td.badfont{background:none!important}
 .panel-foot button:hover{background:var(--ui-btn-h)}
 /* ---- 右上角可關閉的提示（動態放在工具列下方，見 showNotice） ---- */
 .notice{position:fixed;top:0;right:16px;z-index:40;background:var(--ui-box);border:1px solid var(--ui-line);color:var(--ui-ink);padding:12px 16px;border-radius:var(--r-lg);max-width:400px;font-size:13px;line-height:1.7;box-shadow:var(--sh-lg);border-left:3px solid var(--ui-acc)}
-.notice-x{background:none;border:none;color:var(--ui-dim);margin-left:10px;cursor:pointer;font-size:14px}
-.notice-x:hover{color:#fff}
+.notice{max-width:330px;padding-right:38px}
+.notice .fl{display:flex;gap:8px;align-items:baseline;margin-top:4px}
+.notice .fl i{width:12px;height:12px;border-radius:3px;flex:none;transform:translateY(1px)}
+.notice-x{position:absolute;top:8px;right:8px;background:none;border:none;color:var(--ui-dim);cursor:pointer;font-size:14px}
+.notice-x:hover{color:var(--ui-ink)}
 
 #doc{padding:20px;transform-origin:top left;transform:scale(var(--zoom));width:max-content}
 #doc.fit-center{margin:0 auto;transform-origin:top center}
@@ -193,7 +204,8 @@ body.hide-badfont td.badfont{background:none!important}
 .glab.brk{color:var(--ui-brk)}
 /* 螢幕上不裁切：一頁塞不下時，超出的資料列要看得見（配合紅色「超出 N mm」標籤），
    裁掉的話會像資料憑空不見。列印時才裁，交給 @page 處理。 */
-.page{position:relative;background:#fff;border-radius:2px;box-shadow:0 8px 24px -6px rgba(0,0,0,.45);flex:none}
+/* color 一定要寫：不寫會繼承介面的文字色，深色模式下紙上就變成白底淺灰字，連印出來也是 */
+.page{position:relative;background:#fff;color:#000;border-radius:2px;box-shadow:0 8px 24px -6px rgba(0,0,0,.45);flex:none}
 .page.over-cap{box-shadow:0 8px 24px -6px rgba(0,0,0,.45),0 0 0 2px var(--danger)}
 .tline{display:flex;align-items:flex-end;overflow:hidden}
 .tline>span{flex:1;line-height:var(--lh)}
@@ -231,8 +243,9 @@ td.badfont{background:#b7e4c7;-webkit-print-color-adjust:exact;print-color-adjus
 /* 累積高度：貼在整組對開的上緣（見 render，掛在 .spread 而不是 .page 上），
    不再壓在紙上的表頭那塊；左右頁的數字本來就一樣，所以一組只留一個。
    靠左對齊標尺：視窗較窄、文件要左右捲的時候，貼右邊會整條看不到。 */
-.badge{position:absolute;top:0;left:0;font-size:11px;line-height:1.3;color:#0b5c34;background:rgba(23,201,100,.18);padding:2px 8px;border-radius:999px}
-.badge.bad{color:#fff;background:var(--danger)}
+.badge{position:absolute;top:0;left:0;font-size:11px;line-height:1.3;color:var(--out);background:rgba(23,201,100,.18);padding:2px 8px;border-radius:999px}
+body.light .badge{color:#0b5c34}
+.badge.bad,body.light .badge.bad{color:#fff;background:var(--danger)}
 .mark{position:absolute;top:4px;left:6px;font-size:11px;color:#fff;background:var(--ui-acc);padding:2px 8px;border-radius:999px;cursor:pointer}
 .mark:hover{background:var(--danger)}
 tr.orphan>td{box-shadow:inset 0 -2px 0 #e8a000}
@@ -259,7 +272,7 @@ tr.orphan>td{box-shadow:inset 0 -2px 0 #e8a000}
 
 <div id="drop">
   <button id="blang2" class="dyn" title="Switch interface language / 切換介面語言" style="position:absolute;top:16px;right:16px">EN</button>
-  <div id="zone">
+  <div id="zone" role="button" tabindex="0">
     <h1 class="dyn">把 .xlsx 拖進來</h1>
     <p>或<b>點這裡選檔案</b></p>
     <p>版面（左右頁分欄、分頁、重複表頭、紙張邊界、列高欄寬字型框線）<br>全部從檔案的列印設定讀出來</p>
@@ -272,24 +285,29 @@ tr.orphan>td{box-shadow:inset 0 -2px 0 #e8a000}
 
 <!-- 版型依「操作範圍」分：上＝全域動作，左＝設定面板（分節可摺疊），中＝版面預覽 -->
 <div id="bar" class="hide">
+  <button id="sideTog" class="dyn" title="收合／展開左側設定面板">◀ 設定</button>
   <b id="fname" class="dyn"></b>
-  <span class="grp">
-    <button id="bundo" title="復原上一步（⌘Z / Ctrl+Z）。註：拖曳換列的順序不在復原範圍內" disabled>復原 (⌘Z)</button>
-    <button id="bredo" title="重做（⇧⌘Z / Ctrl+Shift+Z）" disabled>重做 (⇧⌘Z)</button>
+  <span class="grp" id="editGrp">
+    <button id="bundo" title="復原上一步（⌘Z / Ctrl+Z）。註：拖曳換列的順序不在復原範圍內" disabled>復原</button>
+    <button id="bredo" title="重做（⇧⌘Z / Ctrl+Shift+Z）" disabled>重做</button>
+    <label class="hot" title="打開後可直接點資料格改字。改完不會動到你調好的列高，只有字多到裝不下時才會往上撐。&#10;原檔用來對齊的白色補位字會顯示成灰色，方便刪掉。"><input type="checkbox" id="edit">編輯內容</label>
+  </span>
+  <span class="grp" id="viewGrp">
+    <span class="sgrp" id="viewSeg">
+        <button data-vm="fitW" title="讓整組對開（左右兩頁加上中間的裝訂縫與左側標尺）剛好塞滿視窗寬度。&#10;視窗變窄時會自己再縮。">符合頁寬</button>
+        <button data-vm="fitH" title="讓一頁的高度剛好塞進視窗（對開時左右兩頁同高，所以看一頁就夠）。&#10;視窗變矮時會自己再縮。">符合頁高</button>
+        <button data-vm="manual" title="按下後出現滑桿，縮放比例自己拉，不再跟著視窗變動。">自訂</button>
+      </span>
+    <input type="range" id="zm" min="0.3" max="1.5" step="0.05" title="畫面檢視縮放，不影響列印，只影響螢幕上看到的大小">
   </span>
   <span class="grp" id="outGrp">
     <button id="bprint" class="out" title="開啟瀏覽器的列印對話框。&#10;目的地務必選「另存為 PDF」，選成 Right PDF／Adobe PDF 等印表機會讓整頁變圖片、PDF 裡沒有文字。&#10;&#10;PDF 上若出現不明色塊／浮水印，多半是 Chrome 擴充功能疊上去的，改用無痕視窗印一次就會消失。">列印 / 存 PDF</button>
     <button id="bxlsx" class="out" title="把調好的列高與分頁寫回 xlsx，其餘內容原封不動，可回 Excel 再微調">匯出 xlsx</button>
   </span>
-  <!-- 次要的介面操作自成一群，不跟輸出搶焦點 -->
-  <span class="grp" id="viewGrp">
-    <button id="bhint" title="單列調高：拖該列下緣，或點選後用 ↑↓（Shift×5）／直接填列高。&#10;拖曳資料列可換順序（亦可 Alt+↑/↓）。&#10;雙擊＝最小列高。&#10;左右頁同一列永遠同高。&#10;分頁：點左側標尺的累積值，或在選取列按 B。">操作說明</button>
+  <span class="grp">
+    <button id="bhint" title="單列調高：拖該列下緣，或點選後用 ↑↓（Shift×5）／直接填列高。&#10;拖曳資料列可換順序（亦可 Alt+↑/↓）。&#10;雙擊＝最小列高。&#10;左右頁同一列永遠同高。&#10;分頁：點左側標尺的累積值，或在選取列按 B。">說明</button>
     <button id="blang" class="dyn" title="Switch interface language / 切換介面語言">EN</button>
-    <button id="btheme" class="dyn" title="切換深色／亮色介面（只影響工具列與面板，頁面本身一律白底）">🌙 深色</button>
-    <button id="sideTog" class="dyn" title="收合／展開左側設定面板">◀ 設定</button>
-  </span>
-  <!-- 換檔案＝丢掉目前這一份，獨立一區並放到最右邊，避免跟列印／匯出擠在一起誤按 -->
-  <span class="grp" id="fileGrp">
+    <button aria-label="切換深色／亮色介面 Toggle theme" id="btheme" class="dyn" title="切換深色／亮色介面（只影響工具列與面板，頁面本身一律白底）">🌙</button>
     <button id="bnew" class="danger" title="關閉目前的檔案，回到拖曳載入畫面換一個檔案">換檔案</button>
   </span>
 </div>
@@ -297,56 +315,53 @@ tr.orphan>td{box-shadow:inset 0 -2px 0 #e8a000}
 <div id="wrap">
 <aside id="side">
   <details class="sec" data-key="sel" open>
-    <summary>選取的列<em>先在畫面上點選</em></summary>
-    <div class="sb">
-      <label title="目前選取列的高度（pt），可直接輸入數字修改">列高<input type="number" id="rh" step="0.5" disabled>pt</label>
-      <button id="bfit" title="把目前選取的那一列壓到文字實際需要的最小高度">最小列高</button>
-      <button id="bbrk" title="在目前選取列之前插入手動分頁（快捷鍵 B），再按一次取消">此列前分頁 (B)</button>
-      <button id="bdel" class="danger" title="從版面刪掉目前選取的資料列。&#10;復原鍵救不回來，會先問一次。&#10;匯出 xlsx 時原檔那一列會被設成隱藏，不是真的刪除。">刪除本列</button>
-    </div>
-    <div class="sb"><span class="sublbl">本列框線</span>
-      <button id="brb_t" class="abtn" title="選取列只畫上框線">上線</button>
-      <button id="brb_b" class="abtn" title="選取列只畫下框線">下線</button>
-      <button id="brb_both" class="abtn" title="選取列上下都畫框線">上下</button>
-      <button id="brb_n" class="abtn" title="選取列不畫上下框線">無線</button>
-    </div>
+    <summary>選取的列<em id="selInfo" class="dyn"></em></summary>
+    <!-- 沒選列時整組停用，不必按了才跳訊息說要先選 -->
+    <fieldset id="selBox" disabled>
+      <div class="sb">
+        <label class="row" title="目前選取列的高度（pt），可直接輸入數字修改">列高<input type="number" id="rh" step="0.5">pt</label>
+        <button id="bfit" title="把目前選取的那一列壓到文字實際需要的最小高度">最小列高</button>
+        <button id="bbrk" title="在目前選取列之前插入手動分頁（快捷鍵 B），再按一次取消">在此分頁 (B)</button>
+        <button id="bdel" class="danger" title="從版面刪掉目前選取的資料列。&#10;復原鍵救不回來，會先問一次。&#10;匯出 xlsx 時原檔那一列會被設成隱藏，不是真的刪除。">刪除</button>
+      </div>
+      <div class="sb"><span class="sublbl">框線</span>
+        <span class="sgrp"><button id="brb_t" class="abtn" title="選取列只畫上框線">上線</button><button id="brb_b" class="abtn" title="選取列只畫下框線">下線</button><button id="brb_both" class="abtn" title="選取列上下都畫框線">上下</button><button id="brb_n" class="abtn" title="選取列不畫上下框線">無線</button></span>
+      </div>
+    </fieldset>
   </details>
 
   <details class="sec" data-key="rows" open>
-    <summary>列高與分頁<em>本頁／整份</em></summary>
+    <summary>列高與分頁</summary>
     <div class="sb grid3"><span class="sublbl">本頁</span>
-      <button id="bfitpage" class="act" title="只把這一頁的每一列壓到文字實際需要的高度">最小列高</button>
+      <button id="bfitpage" title="只把這一頁的每一列壓到文字實際需要的高度">最小列高</button>
       <button id="beven" class="act" title="套用「單行列高」與「多行加高」兩個設定，再把剩下的空白平均分給所有列。&#10;單行列＝單行列高；多行列＝內容高＋多行加高；空白間隔列不動。&#10;末頁不攤平（資料少，攤了會把每列撐得很高）。&#10;&#10;改過那兩個數字後要按這裡才會生效。">平均列高</button>
     </div>
     <div class="sb grid3"><span class="sublbl">全部</span>
-      <button id="bfitall" class="act" title="把所有頁面的每一列都壓到文字實際需要的最小高度">最小列高</button>
+      <button id="bfitall" title="把所有頁面的每一列都壓到文字實際需要的最小高度">最小列高</button>
       <button id="bevenall" class="act" title="每一頁都套用「單行列高」與「多行加高」，再把剩餘空白平均分給所有列。&#10;末頁只做前半段，不把空白攤到列高上。&#10;&#10;改過那兩個數字後要按這裡才會生效。">平均列高</button>
+    </div>
+    <div class="sb"><span class="sublbl">按「平均列高」時套用</span>
+      <label class="row" title="不換行的單行列統一設成這個高度（pt）。&#10;內容需要更高時以內容為準，不會切字。&#10;&#10;⚠ 只在按「平均列高」時才套用——改這裡不會立刻重排，要再按一次平均列高。&#10;按完之後手動拉過的列會脫離這個值，直到下次再按平均列高。">單行列高<input type="number" id="oneh" step="0.5" min="4">pt</label>
+      <label class="row" title="會換行的多行列，在內容高度之上額外留的空間（pt）。&#10;之後剩下的空白才平均分給所有列。&#10;&#10;⚠ 只在按「平均列高」時才套用——改這裡不會立刻重排，要再按一次平均列高。">多行加高<input type="number" id="mgap" step="0.5" min="0">pt</label>
+    </div>
+    <div class="sb grid3"><span class="sublbl">分頁</span>
+      <button id="bauto" title="清掉所有手動分頁點，改成完全照列高自動流動分頁">清除分頁</button>
+      <button id="bfreeze" title="把目前每一頁的起點通通寫成手動分頁點，並關掉自動分頁。&#10;之後改列高、改字級都不會讓頁面重新流動，版面就定住了。&#10;（列高加到塞不下時仍會強制切頁，那是防溢出，不能關）">凍結分頁</button>
+      <label class="full" title="打勾後分頁會依列高自動計算，列高改變時頁面會重新流動"><input type="checkbox" id="push">自動分頁</label>
     </div>
     <div class="sb grid3">
       <button id="bhtml" class="full" title="忽略 Excel 原始列高與分頁，全部依內容重新排版（要回原樣按「重設」）">HTML 重排</button>
     </div>
-    <div class="sb grid3"><span class="sublbl">分頁</span>
-      <button id="bauto" class="act" title="清掉所有手動分頁點，改成完全照列高自動流動分頁">清除分頁</button>
-      <button id="bfreeze" class="act" title="把目前每一頁的起點通通寫成手動分頁點，並關掉自動分頁。&#10;之後改列高、改字級都不會讓頁面重新流動，版面就定住了。&#10;（列高加到塞不下時仍會強制切頁，那是防溢出，不能關）">凍結分頁</button>
-      <label class="full" title="打勾後分頁會依列高自動計算，列高改變時頁面會重新流動"><input type="checkbox" id="push">自動分頁</label>
-    </div>
   </details>
 
   <details class="sec" data-key="colAlign" id="colGrp">
-    <summary>選取的欄<em>對齊與框線</em></summary>
+    <summary>選取的欄</summary>
     <div class="sb"><select id="colAlignSelect" class="dyn" title="選擇要設定對齊與框線的欄位"></select></div>
     <div class="sb"><span class="sublbl">對齊</span>
-      <button id="bcol_l" class="abtn" title="該欄靠左對齊">左</button>
-      <button id="bcol_c" class="abtn" title="該欄置中對齊">中</button>
-      <button id="bcol_r" class="abtn" title="該欄靠右對齊">右</button>
-      <button id="bcol_d" class="abtn" title="該欄分散對齊">散</button>
-      <button id="bcol_j" class="abtn" title="該欄左右對齊（兩端對齊，換行後末行靠左）">齊</button>
+      <span class="sgrp"><button id="bcol_l" class="abtn" title="該欄靠左對齊">左</button><button id="bcol_c" class="abtn" title="該欄置中對齊">中</button><button id="bcol_r" class="abtn" title="該欄靠右對齊">右</button><button id="bcol_d" class="abtn" title="該欄分散對齊">散</button><button id="bcol_j" class="abtn" title="該欄左右對齊（兩端對齊，換行後末行靠左）">齊</button></span>
     </div>
     <div class="sb"><span class="sublbl">框線</span>
-      <button id="bcb_l" class="abtn" title="該欄只畫左框線">左線</button>
-      <button id="bcb_r" class="abtn" title="該欄只畫右框線">右線</button>
-      <button id="bcb_both" class="abtn" title="該欄左右都畫框線">左右</button>
-      <button id="bcb_n" class="abtn" title="該欄不畫左右框線">無線</button>
+      <span class="sgrp"><button id="bcb_l" class="abtn" title="該欄只畫左框線">左線</button><button id="bcb_r" class="abtn" title="該欄只畫右框線">右線</button><button id="bcb_both" class="abtn" title="該欄左右都畫框線">左右</button><button id="bcb_n" class="abtn" title="該欄不畫左右框線">無線</button></span>
     </div>
   </details>
 
@@ -354,13 +369,9 @@ tr.orphan>td{box-shadow:inset 0 -2px 0 #e8a000}
     <summary>合計／備註<em>末頁</em></summary>
     <div class="sb">
       <select id="footSel" class="dyn" title="選擇末頁的合計列或備註列"></select>
-      <label title="該列的高度（pt）。改了會即時重排，末頁容量也會跟著算"><input type="number" id="footH" step="0.5" min="4">pt</label>
-    </div>
-    <div class="sb">
-      <label title="勾選：每一列備註沿用原檔的列高（作者留的空白行距照留），只有字裝不下時才撐高。&#10;不勾（預設）：備註列跟著內容縮回，把原檔多留的空白收掉。&#10;&#10;兩種做法備註的最底部都會對齊其他頁的地線，差別在末頁的地線被往上頂多少：&#10;沿用原檔列高＝地線跟原檔一樣高；跟著內容縮回＝地線更低、末頁可以多放幾列。"><input type="checkbox" id="footKeep">備註用原檔列高</label>
-    </div>
-    <div class="sb">
-      <label title="打勾：載入檔案、改字型／字級／欄寬之後，自動把對開頁的備註跨頁重排一次（跟按下面那顆一樣）。&#10;不打勾：只有按按鈕時才重排。"><input type="checkbox" id="autoReflow">自動跨頁重排</label>
+      <label class="" title="該列的高度（pt）。改了會即時重排，末頁容量也會跟著算"><input type="number" id="footH" step="0.5" min="4">pt</label>
+      <label class="row" title="勾選：每一列備註沿用原檔的列高（作者留的空白行距照留），只有字裝不下時才撐高。&#10;不勾（預設）：備註列跟著內容縮回，把原檔多留的空白收掉。&#10;&#10;兩種做法備註的最底部都會對齊其他頁的地線，差別在末頁的地線被往上頂多少：&#10;沿用原檔列高＝地線跟原檔一樣高；跟著內容縮回＝地線更低、末頁可以多放幾列。"><input type="checkbox" id="footKeep">備註用原檔列高</label>
+      <label class="row" title="打勾：載入檔案、改字型／字級／欄寬之後，自動把對開頁的備註跨頁重排一次（跟按下面那顆一樣）。&#10;不打勾：只有按按鈕時才重排。"><input type="checkbox" id="autoReflow">自動跨頁重排</label>
       <button id="breflow" title="對開表的備註是一句話橫跨左右兩張紙，原檔在 Excel 裡卻是左右兩個格子各自換行——&#10;換到瀏覽器字型之後常常變成「左邊 2 行、右邊 1 行」，讀起來就斷了。&#10;&#10;按這裡會把左右兩半接成一段，依「左半寬 → 右半寬 → 左半寬…」逐行重排：&#10;• 兩半的行數一樣、每一行在同一條基線上&#10;• 中文標點不落行首（，。、）不擠在行尾（（「）&#10;• 英文單字不會被切一半&#10;• 沒改過字的備註也可以重排；改過字的照你改的內容排&#10;• 右半自己是一條新的備註（從編號或「註」開頭）時，兩半各自排，不會硬接&#10;&#10;⌘Z 可以還原。">跨頁重排備註</button>
     </div>
     <p class="sub-note" title=""><span id="footInfo"></span></p>
@@ -368,18 +379,18 @@ tr.orphan>td{box-shadow:inset 0 -2px 0 #e8a000}
   </details>
 
   <details class="sec" data-key="struct">
-    <summary>結構<em>整份套用</em></summary>
+    <summary>範圍與分欄</summary>
     <div class="sb">
-      <label title="選擇左右頁的分界欄位，左邊的欄歸左頁、右邊的歸右頁">分欄<select id="split" class="dyn"></select></label>
-      <label title="列印範圍（A1 格式，例如 A1:T245）。&#10;檔案有設「列印範圍」時自動帶入；沒設就抓有資料的最大範圍。&#10;改這裡等於重新框要排版的區域，列高與分頁會重算。">範圍<input type="text" id="parea" size="10" placeholder="A1:T245"></label>
-      <label title="表頭（每頁重複的標題＋欄位名稱）到第幾列為止，下一列開始算資料列。&#10;檔案有設「列印標題」時自動帶入；舊版 .xls 轉檔後通常沒有，要手動填。&#10;填 0 = 沒有表頭。">表頭到<input type="number" id="hdrLast" min="0" step="1">列</label>
+      <label class="row" title="選擇左右頁的分界欄位，左邊的欄歸左頁、右邊的歸右頁">分欄<select id="split" class="dyn"></select></label>
+      <label class="row" title="列印範圍（A1 格式，例如 A1:T245）。&#10;檔案有設「列印範圍」時自動帶入；沒設就抓有資料的最大範圍。&#10;改這裡等於重新框要排版的區域，列高與分頁會重算。">範圍<input type="text" id="parea" size="10" placeholder="A1:T245"></label>
+      <label class="row" title="表頭（每頁重複的標題＋欄位名稱）到第幾列為止，下一列開始算資料列。&#10;檔案有設「列印標題」時自動帶入；舊版 .xls 轉檔後通常沒有，要手動填。&#10;填 0 = 沒有表頭。">表頭到<input type="number" id="hdrLast" min="0" step="1">列</label>
     </div>
   </details>
 
-  <details class="sec" data-key="text">
-    <summary>文字<em>整份套用</em></summary>
+  <details class="sec" data-key="look">
+    <summary>文字與版面</summary>
     <div class="sb">
-      <label title="全域字型設定，切換後自動重新計算列高">字型
+      <label class="row" title="全域字型設定，切換後自動重新計算列高">字型
         <select id="fontFam">
           <option value="">原檔字型</option>
           <option value="'Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif">微軟正黑體</option>
@@ -391,7 +402,7 @@ tr.orphan>td{box-shadow:inset 0 -2px 0 #e8a000}
           <option value="'Noto Serif CJK TC','Songti TC',serif">思源宋體</option>
         </select>
       </label>
-      <label title="設定表頭標題的對齊方式">標題對齊
+      <label class="row" title="設定表頭標題的對齊方式">標題對齊
         <select id="titleAlign">
           <option value="seam">中縫接續</option>
           <option value="center">置中</option>
@@ -399,59 +410,36 @@ tr.orphan>td{box-shadow:inset 0 -2px 0 #e8a000}
           <option value="right">靠右</option>
         </select>
       </label>
-      <label title="字級倍率，1 = 原始大小；調大字會變大但可能溢出格子">字級<input type="range" id="fs" min="0.7" max="1.4" step="0.01"><span id="fsv"></span></label>
-      <label title="CSS 行距，影響同一格內多行文字之間的距離">行距<input type="range" id="lh" min="0.9" max="2" step="0.05"><span id="lhv"></span></label>
-    </div>
-  </details>
-
-  <details class="sec" data-key="layout">
-    <summary>版面<em>整份套用</em></summary>
-    <div class="sb">
-      <label title="Excel 的列印縮放比例，影響文字和框線的實際大小">縮放<input type="range" id="k" min="0.5" max="1.2" step="0.005"><span id="kv"></span></label>
-      <label title="每一列額外墊高，等於拉開它跟下一列之間的距離；全部頁面一起套用">列間距<input type="range" id="gap" min="0" max="24" step="0.5"><span id="gapv"></span></label>
-      <label title="表頭天線到地線之間的總高（mm）。這個值決定每頁能塞多少資料列：&#10;• 資料列不夠填滿時，地線會靠一列空白列撐到這個位置&#10;• 資料列太多時會自動分頁&#10;• 預設值 = 紙張高 − 上下邊界 − 標題區高度&#10;• 所有頁面共用同一個值，地線才會對齊">天地線高<input type="number" id="sh" step="0.5">mm</label>
-      <label title="每頁第一列跟表頭下邊線之間的留白（pt），只影響每頁的第一列。&#10;&#10;✓ 改了立刻重排，不必按平均列高。&#10;但它會從每頁容量扣掉，可能把最後一列擠到下一頁——&#10;調完建議再按一次「全部→平均列高」收尾。">首列留白<input type="number" id="hgap" step="0.5" min="0" max="30">pt</label>
-      <label title="不換行的單行列統一設成這個高度（pt）。&#10;內容需要更高時以內容為準，不會切字。&#10;&#10;⚠ 只在按「平均列高」時才套用——改這裡不會立刻重排，要再按一次平均列高。&#10;按完之後手動拉過的列會脫離這個值，直到下次再按平均列高。">單行列高<input type="number" id="oneh" step="0.5" min="4">pt</label>
-      <label title="會換行的多行列，在內容高度之上額外留的空間（pt）。&#10;之後剩下的空白才平均分給所有列。&#10;&#10;⚠ 只在按「平均列高」時才套用——改這裡不會立刻重排，要再按一次平均列高。">多行加高<input type="number" id="mgap" step="0.5" min="0">pt</label>
-      <label title="天線（表頭上緣）與地線（表格下緣）的粗細，「上線／左線」等手動加的框線也用這個值。&#10;預設 1.5pt（原檔比這細會自動墊到 1.5，比這粗就沿用原檔）。&#10;&#10;✓ 改了立刻重排，不必按平均列高。">線粗<input type="number" id="bpt" step="0.25" min="0" max="4">pt</label>
-      <label title="勾選：末頁的天地線高跟其他頁一樣，合計與備註會被包在這個高度裡，備註底部自然對齊其他頁的地線。&#10;不勾：末頁可以用獨立的高度值（右邊的數字），不受其他頁牽制。&#10;&#10;✓ 改了立刻重排，不必按平均列高。它改的是末頁容量。">
+      <label class="row" title="字級倍率，1 = 原始大小；調大字會變大但可能溢出格子">字級<input type="range" id="fs" min="0.7" max="1.4" step="0.01"><span id="fsv"></span></label>
+      <label class="row" title="CSS 行距，影響同一格內多行文字之間的距離">行距<input type="range" id="lh" min="0.9" max="2" step="0.05"><span id="lhv"></span></label>
+      <label class="row" title="Excel 的列印縮放比例，影響文字和框線的實際大小">縮放<input type="range" id="k" min="0.5" max="1.2" step="0.005"><span id="kv"></span></label>
+      <label class="row" title="每一列額外墊高，等於拉開它跟下一列之間的距離；全部頁面一起套用">列間距<input type="range" id="gap" min="0" max="24" step="0.5"><span id="gapv"></span></label>
+      <label class="row" title="表頭天線到地線之間的總高（mm）。這個值決定每頁能塞多少資料列：&#10;• 資料列不夠填滿時，地線會靠一列空白列撐到這個位置&#10;• 資料列太多時會自動分頁&#10;• 預設值 = 紙張高 − 上下邊界 − 標題區高度&#10;• 所有頁面共用同一個值，地線才會對齊">天地線高<input type="number" id="sh" step="0.5">mm</label>
+      <label class="row" title="勾選：末頁的天地線高跟其他頁一樣，合計與備註會被包在這個高度裡，備註底部自然對齊其他頁的地線。&#10;不勾：末頁可以用獨立的高度值（右邊的數字），不受其他頁牽制。&#10;&#10;✓ 改了立刻重排，不必按平均列高。它改的是末頁容量。">
         <input type="checkbox" id="linkend">末頁對齊地線<input type="number" id="shend" step="0.5">mm</label>
-      <label title="在每頁底部置中顯示頁碼（左頁奇數、右頁偶數）。預設不顯示。"><input type="checkbox" id="pno">頁碼</label>
+      <label class="row" title="每頁第一列跟表頭下邊線之間的留白（pt），只影響每頁的第一列。&#10;&#10;✓ 改了立刻重排，不必按平均列高。&#10;但它會從每頁容量扣掉，可能把最後一列擠到下一頁——&#10;調完建議再按一次「全部→平均列高」收尾。">首列留白<input type="number" id="hgap" step="0.5" min="0" max="30">pt</label>
+      <label class="row" title="天線（表頭上緣）與地線（表格下緣）的粗細，「上線／左線」等手動加的框線也用這個值。&#10;預設 1.5pt（原檔比這細會自動墊到 1.5，比這粗就沿用原檔）。&#10;&#10;✓ 改了立刻重排，不必按平均列高。">線粗<input type="number" id="bpt" step="0.25" min="0" max="4">pt</label>
+      <label class="row" title="在每頁底部置中顯示頁碼（左頁奇數、右頁偶數）。預設不顯示。"><input type="checkbox" id="pno">頁碼</label>
+      <label class="row" title="分散對齊的格子原本是一個字一個元素（字距最準），存成 PDF 後在編輯器裡一字一塊、幾乎不能編。&#10;打勾改用 CSS 兩端對齊，整格是一段連續文字、PDF 編得動，字距由瀏覽器決定、可能跟 Excel 略有差異。"><input type="checkbox" id="pdftext">PDF 文字可編輯</label>
     </div>
   </details>
 
   <details class="sec" data-key="check">
-    <summary>檢查<em>不動版面</em></summary>
+    <summary>檢查</summary>
     <div class="sb">
       <button id="bcheck" title="用目前畫面上的數字重新核對：&#10;【階層】總計 = Σ主管 → 主管 = Σ基金（公司）→ 基金 = Σ大分類 → 大分類 = Σ各計畫&#10;【交叉】比照原檔 sumif：各「◯◯主管」加總、計畫別合計（一般建築及設備＋繼續＋新興）都要等於總計&#10;百分比欄自動排除。">驗算</button>
       <button id="bcheck2" title="讀原檔裡「差異數」那幾列（通常放在列印範圍外的 sumif 檢誤區），檢查是不是全部為 0。&#10;那是 Excel 存檔時算好的值，本工具不重算公式。">原檔檢誤</button>
     </div>
-  </details>
-
-  <details class="sec" data-key="view">
-    <summary>畫面<em>不會印出來</em></summary>
-    <div class="sb">
-      <label title="畫面檢視縮放，不影響列印，只影響螢幕上看到的大小">檢視<input type="range" id="zm" min="0.3" max="1.5" step="0.05"></label>
-      <span class="sgrp" id="viewSeg">
-        <button data-vm="fitW" title="讓整組對開（左右兩頁加上中間的裝訂縫與左側標尺）剛好塞滿視窗寬度。&#10;視窗變窄時會自己再縮。">符合頁寬</button>
-        <button data-vm="fitH" title="讓一頁的高度剛好塞進視窗（對開時左右兩頁同高，所以看一頁就夠）。&#10;視窗變矮時會自己再縮。">符合頁高</button>
-        <button data-vm="manual" title="自己拉左邊的檢視滑桿，縮放比例不再跟著視窗變動。">自訂</button>
-      </span>
-    </div>
-    <div class="sb"><span class="sublbl">格子提示</span>
-      <label title="原檔沒設對齊（Excel 的「通用」）的格會標紅底提醒人工確認。取消勾選可整批隱藏紅底。"><input type="checkbox" id="shownofmt">紅底</label>
-      <label title="表格框線內卻沒有值的格會標淺橘底提醒（只在畫面上，列印、PDF 與匯出的 xlsx 都不會有）。取消勾選可整批隱藏橘底。"><input type="checkbox" id="showempty">橘底</label>
-      <label title="同一欄裡對齊方式跟多數不一樣的格會標淺紫底（只在畫面上，列印、PDF 與匯出的 xlsx 都不會有）。取消勾選可整批隱藏紫底。"><input type="checkbox" id="showmix">紫底</label>
-      <label title="一格內混了兩種以上字型、其中有一種跟全份慣例對不上的格會標淺綠底（只在畫面上，列印、PDF 與匯出的 xlsx 都不會有）。取消勾選可整批隱藏綠底。"><input type="checkbox" id="showbadfont">綠底</label>
+    <div class="sb"><span class="sublbl">底色提示（打勾＝顯示）</span>
+      <label class="row flag" title="原檔沒設對齊（Excel 的「通用」）的格會標紅底提醒人工確認。取消勾選可整批隱藏紅底。"><input type="checkbox" id="shownofmt"><i style="background:#ffb0b0"></i>沒設對齊（會印出來）<b id="nNofmt" class="dyn"></b></label>
+      <label class="row flag" title="表格框線內卻沒有值的格會標淺橘底提醒（只在畫面上，列印、PDF 與匯出的 xlsx 都不會有）。取消勾選可整批隱藏橘底。"><input type="checkbox" id="showempty"><i style="background:#ffd9a8"></i>框線內沒有值<b id="nEmpty" class="dyn"></b></label>
+      <label class="row flag" title="同一欄裡對齊方式跟多數不一樣的格會標淺紫底（只在畫面上，列印、PDF 與匯出的 xlsx 都不會有）。取消勾選可整批隱藏紫底。"><input type="checkbox" id="showmix"><i style="background:#d9c8ff"></i>對齊跟同欄不同<b id="nMix" class="dyn"></b></label>
+      <label class="row flag" title="一格內混了兩種以上字型、其中有一種跟全份慣例對不上的格會標淺綠底（只在畫面上，列印、PDF 與匯出的 xlsx 都不會有）。取消勾選可整批隱藏綠底。"><input type="checkbox" id="showbadfont"><i style="background:#b7e4c7"></i>混到別的字型<b id="nFont" class="dyn"></b></label>
     </div>
   </details>
 
   <details class="sec" data-key="file">
-    <summary>編輯與設定<em></em></summary>
-    <div class="sb">
-      <label class="hot" title="打開後可直接點資料格改字。改完不會動到你調好的列高，只有字多到裝不下時才會往上撐。&#10;原檔用來對齊的白色補位字會顯示成灰色，方便刪掉。"><input type="checkbox" id="edit">編輯內容</label>
-      <label title="分散對齊的格子原本是一個字一個元素（字距最準），存成 PDF 後在編輯器裡一字一塊、幾乎不能編。&#10;打勾改用 CSS 兩端對齊，整格是一段連續文字、PDF 編得動，字距由瀏覽器決定、可能跟 Excel 略有差異。"><input type="checkbox" id="pdftext">PDF 文字可編輯</label>
-    </div>
+    <summary>設定檔</summary>
     <div class="sb">
       <button id="bsave" title="把目前的列高、分頁、縮放等設定匯出成 JSON 檔，下次可匯入還原">匯出設定</button>
       <button id="bload" title="匯入之前匯出的 JSON 設定檔，還原列高、分頁等設定">匯入設定</button>
@@ -470,7 +458,7 @@ tr.orphan>td{box-shadow:inset 0 -2px 0 #e8a000}
 const LANG_KEY = 'spread:lang';
 let LANG = 'zh'; try { LANG = localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'zh'; } catch(e){}
 const T = (zh, en) => LANG === 'en' ? en : zh;
-const EN = {"把 .xlsx 拖進來": "Drop an .xlsx here", "或": "or ", "點這裡選檔案": "click to choose a file", "版面（左右頁分欄、分頁、重複表頭、紙張邊界、列高欄寬字型框線）": "The layout — left/right page split, page breaks, repeating headers, paper margins, row heights, column widths, fonts and rules —", "全部從檔案的列印設定讀出來": "all comes straight from the workbook's own print setup", "只吃 .xlsx。舊的 .xls 請先在 Excel 裡「另存新檔 → Excel 活頁簿 (.xlsx)」，或用": "Only .xlsx is supported. For an old .xls, use Excel's Save As → Excel Workbook (.xlsx) first, or convert it with", "轉。": ".", "檔案不會上傳，全部在你這台電腦的瀏覽器裡處理。": "Nothing is uploaded — everything runs in the browser on your own machine.", "復原 (⌘Z)": "Undo (⌘Z)", "重做 (⇧⌘Z)": "Redo (⇧⌘Z)", "列印 / 存 PDF": "Print / Save PDF", "匯出 xlsx": "Export xlsx", "換檔案": "New file", "操作說明": "How to use", "復原上一步（⌘Z / Ctrl+Z）。註：拖曳換列的順序不在復原範圍內": "Undo the last step (⌘Z / Ctrl+Z). Note: reordering rows by dragging is not undoable", "重做（⇧⌘Z / Ctrl+Shift+Z）": "Redo (⇧⌘Z / Ctrl+Shift+Z)", "開啟瀏覽器的列印對話框。\n目的地務必選「另存為 PDF」，選成 Right PDF／Adobe PDF 等印表機會讓整頁變圖片、PDF 裡沒有文字。\n\nPDF 上若出現不明色塊／浮水印，多半是 Chrome 擴充功能疊上去的，改用無痕視窗印一次就會消失。": "Opens the browser's print dialog.\nSet Destination to \"Save as PDF\" — picking Right PDF, Adobe PDF or any printer name rasterizes the page, leaving a PDF with no text in it.\n\nStray color blocks or watermarks in the PDF are almost always a Chrome extension painting over the page; print once from an incognito window and they disappear.", "把調好的列高與分頁寫回 xlsx，其餘內容原封不動，可回 Excel 再微調": "Writes the adjusted row heights and page breaks back into the xlsx, leaving everything else untouched, so you can keep tweaking in Excel", "關閉目前的檔案，回到拖曳載入畫面換一個檔案": "Closes the current file and returns to the drop screen so you can load another one", "單列調高：拖該列下緣，或點選後用 ↑↓（Shift×5）／直接填列高。\n拖曳資料列可換順序（亦可 Alt+↑/↓）。\n雙擊＝最小列高。\n左右頁同一列永遠同高。\n分頁：點左側標尺的累積值，或在選取列按 B。": "Resize one row: drag its bottom edge, or select it and press ↑↓ (Shift = ×5), or type a height.\nDrag a data row to reorder it (Alt+↑/↓ works too).\nDouble-click = shrink to fit.\nThe same row is always the same height on the left and right page.\nPage breaks: click a running total on the left ruler, or press B on the selected row.", "切換深色／亮色介面（只影響工具列與面板，頁面本身一律白底）": "Toggle dark / light UI (toolbar and panel only — the pages stay white)", "收合／展開左側設定面板": "Collapse / expand the settings panel", "選取的列": "Selected row", "先在畫面上點選": "click a row on the page first", "列高": "Row height", "最小列高": "Shrink to fit", "此列前分頁 (B)": "Break before (B)", "刪除本列": "Delete row", "本列框線": "Row rules", "上線": "Top", "下線": "Bottom", "上下": "Both", "無線": "None", "目前選取列的高度（pt），可直接輸入數字修改": "Height of the selected row (pt) — type a number to change it", "把目前選取的那一列壓到文字實際需要的最小高度": "Shrinks the selected row to the smallest height its text actually needs", "在目前選取列之前插入手動分頁（快捷鍵 B），再按一次取消": "Inserts a manual page break before the selected row (shortcut B); press again to remove it", "從版面刪掉目前選取的資料列。\n復原鍵救不回來，會先問一次。\n匯出 xlsx 時原檔那一列會被設成隱藏，不是真的刪除。": "Removes the selected data row from the layout.\nUndo will not bring it back, so you get one confirmation.\nOn export the original row is marked hidden in the xlsx, not actually deleted.", "選取列只畫上框線": "Rule above the selected row only", "選取列只畫下框線": "Rule below the selected row only", "選取列上下都畫框線": "Rules above and below the selected row", "選取列不畫上下框線": "No rules above or below the selected row", "列高與分頁": "Row heights & breaks", "本頁／整份": "this page / whole document", "本頁": "This page", "平均列高": "Even heights", "全部": "All pages", "HTML 重排": "Reflow", "分頁": "Page breaks", "清除分頁": "Clear breaks", "凍結分頁": "Freeze breaks", "自動分頁": "Auto breaks", "只把這一頁的每一列壓到文字實際需要的高度": "Shrinks every row on this page to the height its text actually needs", "套用「單行列高」與「多行加高」兩個設定，再把剩下的空白平均分給所有列。\n單行列＝單行列高；多行列＝內容高＋多行加高；空白間隔列不動。\n末頁不攤平（資料少，攤了會把每列撐得很高）。\n\n改過那兩個數字後要按這裡才會生效。": "Applies the \"Single-line height\" and \"Multi-line padding\" settings, then splits the remaining slack evenly across the rows.\nSingle-line rows get the fixed height; wrapping rows get content height plus the padding; blank spacer rows are left alone.\nThe last page is not spread out (too little data — it would blow every row up).\n\nAfter changing either number, press this for it to take effect.", "把所有頁面的每一列都壓到文字實際需要的最小高度": "Shrinks every row on every page to the smallest height its text needs", "每一頁都套用「單行列高」與「多行加高」，再把剩餘空白平均分給所有列。\n末頁只做前半段，不把空白攤到列高上。\n\n改過那兩個數字後要按這裡才會生效。": "Applies \"Single-line height\" and \"Multi-line padding\" on every page, then splits the remaining slack evenly across the rows.\nThe last page only gets the first half — its slack is not spread into the row heights.\n\nAfter changing either number, press this for it to take effect.", "忽略 Excel 原始列高與分頁，全部依內容重新排版（要回原樣按「重設」）": "Ignores Excel's original row heights and breaks and re-lays out everything from the content (press Reset to go back)", "清掉所有手動分頁點，改成完全照列高自動流動分頁": "Clears every manual break and lets pages flow purely by row height", "把目前每一頁的起點通通寫成手動分頁點，並關掉自動分頁。\n之後改列高、改字級都不會讓頁面重新流動，版面就定住了。\n（列高加到塞不下時仍會強制切頁，那是防溢出，不能關）": "Turns the current first row of every page into a manual break and turns auto-breaking off.\nAfter that, changing row heights or font size will not reflow the pages — the layout is pinned.\n(Rows that no longer fit are still forced onto a new page — that overflow guard cannot be turned off.)", "打勾後分頁會依列高自動計算，列高改變時頁面會重新流動": "When checked, breaks are computed from row heights and pages reflow whenever a height changes", "選取的欄": "Selected column", "對齊與框線": "alignment & rules", "對齊": "Align", "左": "L", "中": "C", "右": "R", "散": "Dist", "齊": "Just", "框線": "Rules", "左線": "Left", "右線": "Right", "左右": "Both", "選擇要設定對齊與框線的欄位": "Choose the column whose alignment and rules you want to set", "該欄靠左對齊": "Align this column left", "該欄置中對齊": "Center this column", "該欄靠右對齊": "Align this column right", "該欄分散對齊": "Distribute this column", "該欄左右對齊（兩端對齊，換行後末行靠左）": "Justify this column (last line of a wrap stays left)", "該欄只畫左框線": "Rule on the left of this column only", "該欄只畫右框線": "Rule on the right of this column only", "該欄左右都畫框線": "Rules on both sides of this column", "該欄不畫左右框線": "No side rules on this column", "合計／備註": "Totals & notes", "末頁": "last page", "選擇末頁的合計列或備註列": "Pick the totals row or a note row on the last page", "該列的高度（pt）。改了會即時重排，末頁容量也會跟著算": "Height of that row (pt). Changing it reflows immediately and recomputes the last page's capacity", "結構": "Structure", "整份套用": "whole document", "分欄": "Split at", "範圍": "Range", "表頭到": "Header ends at row", "列": "", "選擇左右頁的分界欄位，左邊的欄歸左頁、右邊的歸右頁": "Choose where the spread splits: columns to the left go on the left page, the rest on the right", "列印範圍（A1 格式，例如 A1:T245）。\n檔案有設「列印範圍」時自動帶入；沒設就抓有資料的最大範圍。\n改這裡等於重新框要排版的區域，列高與分頁會重算。": "Print range in A1 notation, e.g. A1:T245.\nTaken from the workbook's own print area when it has one; otherwise the largest range with data.\nChanging it re-frames the area being laid out, so row heights and breaks are recomputed.", "表頭（每頁重複的標題＋欄位名稱）到第幾列為止，下一列開始算資料列。\n檔案有設「列印標題」時自動帶入；舊版 .xls 轉檔後通常沒有，要手動填。\n填 0 = 沒有表頭。": "Last row of the header (the title plus column names repeated on every page); data rows start on the next one.\nTaken from the workbook's print titles when it has them; converted .xls files usually do not, so fill it in by hand.\n0 = no header.", "文字": "Text", "字型": "Font", "原檔字型": "As in file", "微軟正黑體": "Microsoft JhengHei", "新細明體": "PMingLiU", "細明體": "MingLiU", "標楷體": "DFKai-SB", "蘋方 (PingFang)": "PingFang TC", "思源黑體": "Noto Sans CJK TC", "思源宋體": "Noto Serif CJK TC", "標題對齊": "Title align", "中縫接續": "Across the gutter", "置中": "Center", "靠左": "Left", "靠右": "Right", "字級": "Font size", "行距": "Line height", "全域字型設定，切換後自動重新計算列高": "Font for the whole document; row heights are recomputed when you switch", "設定表頭標題的對齊方式": "How the header title is aligned", "字級倍率，1 = 原始大小；調大字會變大但可能溢出格子": "Font size multiplier, 1 = original. Larger text may overflow its cell", "CSS 行距，影響同一格內多行文字之間的距離": "CSS line height — the spacing between wrapped lines inside one cell", "版面": "Layout", "縮放": "Scale", "列間距": "Row spacing", "天地線高": "Rule-to-rule height", "首列留白": "First-row gap", "單行列高": "Single-line height", "多行加高": "Multi-line padding", "線粗": "Rule width", "末頁對齊地線": "Last page ends on the bottom rule", "頁碼": "Page numbers", "Excel 的列印縮放比例，影響文字和框線的實際大小": "Excel's print scaling — it changes the real size of the text and the rules", "每一列額外墊高，等於拉開它跟下一列之間的距離；全部頁面一起套用": "Extra height added to every row, i.e. the gap to the row below; applied on all pages", "表頭天線到地線之間的總高（mm）。這個值決定每頁能塞多少資料列：\n• 資料列不夠填滿時，地線會靠一列空白列撐到這個位置\n• 資料列太多時會自動分頁\n• 預設值 = 紙張高 − 上下邊界 − 標題區高度\n• 所有頁面共用同一個值，地線才會對齊": "Total height (mm) from the header's top rule to the bottom rule. It decides how many data rows fit on a page:\n• when there are not enough rows, a filler row pushes the bottom rule down to this height\n• when there are too many, the page breaks\n• default = paper height − top/bottom margins − title block\n• every page shares one value, which is what keeps the bottom rules aligned", "每頁第一列跟表頭下邊線之間的留白（pt），只影響每頁的第一列。\n\n✓ 改了立刻重排，不必按平均列高。\n但它會從每頁容量扣掉，可能把最後一列擠到下一頁——\n調完建議再按一次「全部→平均列高」收尾。": "Space (pt) between the header's bottom rule and the first row of each page; it only affects that first row.\n\n✓ Takes effect immediately — no need to press Even heights.\nIt does come out of each page's capacity, though, so it can push the last row onto the next page — finish with All → Even heights.", "不換行的單行列統一設成這個高度（pt）。\n內容需要更高時以內容為準，不會切字。\n\n⚠ 只在按「平均列高」時才套用——改這裡不會立刻重排，要再按一次平均列高。\n按完之後手動拉過的列會脫離這個值，直到下次再按平均列高。": "Every single-line row is set to this height (pt).\nRows whose content needs more keep the taller height — text is never clipped.\n\n⚠ Only applied when you press Even heights — editing this does not reflow on its own.\nAny row you drag by hand afterwards leaves this value behind until the next Even heights.", "會換行的多行列，在內容高度之上額外留的空間（pt）。\n之後剩下的空白才平均分給所有列。\n\n⚠ 只在按「平均列高」時才套用——改這裡不會立刻重排，要再按一次平均列高。": "Extra space (pt) added above the content height of rows that wrap.\nWhatever slack is left after that is split evenly across the rows.\n\n⚠ Only applied when you press Even heights — editing this does not reflow on its own.", "天線（表頭上緣）與地線（表格下緣）的粗細，「上線／左線」等手動加的框線也用這個值。\n預設 1.5pt（原檔比這細會自動墊到 1.5，比這粗就沿用原檔）。\n\n✓ 改了立刻重排，不必按平均列高。": "Width of the top and bottom rules, and of any rule you add by hand with Top / Left and friends.\nDefault 1.5pt — thinner rules in the source are bumped up to 1.5, thicker ones are kept.\n\n✓ Takes effect immediately — no need to press Even heights.", "勾選：末頁的天地線高跟其他頁一樣，合計與備註會被包在這個高度裡，備註底部自然對齊其他頁的地線。\n不勾：末頁可以用獨立的高度值（右邊的數字），不受其他頁牽制。\n\n✓ 改了立刻重排，不必按平均列高。它改的是末頁容量。": "Checked: the last page uses the same rule-to-rule height as the rest, so the totals and notes sit inside it and the notes end flush with the other pages' bottom rule.\nUnchecked: the last page gets its own height (the number on the right), independent of the others.\n\n✓ Takes effect immediately — no need to press Even heights. It changes the last page's capacity.", "在每頁底部置中顯示頁碼（左頁奇數、右頁偶數）。預設不顯示。": "Centers a page number at the foot of every page (odd on the left, even on the right). Off by default.", "檢查": "Checks", "不動版面": "layout untouched", "驗算": "Cross-foot", "原檔檢誤": "Source check", "用目前畫面上的數字重新核對：\n【階層】總計 = Σ主管 → 主管 = Σ基金（公司）→ 基金 = Σ大分類 → 大分類 = Σ各計畫\n【交叉】比照原檔 sumif：各「◯◯主管」加總、計畫別合計（一般建築及設備＋繼續＋新興）都要等於總計\n百分比欄自動排除。": "Re-adds the numbers currently on screen:\n[Hierarchy] Grand total = Σ agencies → agency = Σ funds → fund = Σ major categories → category = Σ projects\n[Cross-check] Same idea as the workbook's own SUMIFs: the agency rows, and the project-type totals, must each add up to the grand total.\nPercentage columns are skipped automatically.", "讀原檔裡「差異數」那幾列（通常放在列印範圍外的 sumif 檢誤區），檢查是不是全部為 0。\n那是 Excel 存檔時算好的值，本工具不重算公式。": "Reads the \"variance\" rows in the source file (usually a SUMIF check block outside the print area) and verifies they are all zero.\nThose are the values Excel cached on save — this tool does not recalculate formulas.", "畫面": "View", "不會印出來": "never printed", "檢視": "Zoom", "符合頁寬": "Fit width", "符合頁高": "Fit height", "自訂": "Custom", "讓整組對開（左右兩頁加上中間的裝訂縫與左側標尺）剛好塞滿視窗寬度。\n視窗變窄時會自己再縮。": "Makes the whole spread (both pages, the gutter and the left ruler) fit the window width.\nIt re-scales by itself when the window gets narrower.", "讓一頁的高度剛好塞進視窗（對開時左右兩頁同高，所以看一頁就夠）。\n視窗變矮時會自己再縮。": "Makes one page fit the window height. Both halves of a spread are the same height, so one page is enough.\nIt re-scales by itself when the window gets shorter.", "自己拉左邊的檢視滑桿，縮放比例不再跟著視窗變動。": "Drag the zoom slider yourself; the zoom stops following the window.", "備註用原檔列高": "Keep source note heights", "跨頁重排備註": "Re-wrap across the spread", "自動跨頁重排": "Re-wrap automatically", "打勾：載入檔案、改字型／字級／欄寬之後，自動把對開頁的備註跨頁重排一次（跟按下面那顆一樣）。\n不打勾：只有按按鈕時才重排。": "Checked: after loading a file, changing fonts / font size / column widths, the spread\u2019s notes are re-wrapped automatically (same as pressing the button below).\nUnchecked: only the button re-wraps.", "對開表的備註是一句話橫跨左右兩張紙，原檔在 Excel 裡卻是左右兩個格子各自換行——\n換到瀏覽器字型之後常常變成「左邊 2 行、右邊 1 行」，讀起來就斷了。\n\n按這裡會把左右兩半接成一段，依「左半寬 → 右半寬 → 左半寬…」逐行重排：\n• 兩半的行數一樣、每一行在同一條基線上\n• 中文標點不落行首（，。、）不擠在行尾（（「）\n• 英文單字不會被切一半\n• 沒改過字的備註也可以重排；改過字的照你改的內容排\n• 右半自己是一條新的備註（從編號或「註」開頭）時，兩半各自排，不會硬接\n\n⌘Z 可以還原。": "A spread\u2019s notes are one sentence running across both sheets, but in the source workbook the left and right cells wrap on their own \u2014 once the browser\u2019s fonts are used the two halves often end up with different line counts (2 on the left, 1 on the right) and the sentence reads broken.\n\nThis joins the two halves into one paragraph and lays it out line by line across \u201Cleft width \u2192 right width \u2192 left width\u2026\u201D:\n\u2022 both halves get the same number of lines, each line on the same baseline\n\u2022 Chinese punctuation never starts a line (\uFF0C\u3002\u3001) and never ends one (\uFF08\u300C)\n\u2022 Latin words are never split in half\n\u2022 notes you have not edited are re-wrapped too; edited ones keep your text\n\u2022 when the right half is a new note of its own (starting with a number or \u201C\u8A3B\u201D), the halves are wrapped separately instead\n\n\u2318Z undoes it.", "勾選：每一列備註沿用原檔的列高（作者留的空白行距照留），只有字裝不下時才撐高。\n不勾（預設）：備註列跟著內容縮回，把原檔多留的空白收掉。\n\n兩種做法備註的最底部都會對齊其他頁的地線，差別在末頁的地線被往上頂多少：\n沿用原檔列高＝地線跟原檔一樣高；跟著內容縮回＝地線更低、末頁可以多放幾列。": "Checked: each note row keeps the height it has in the source (the author\u2019s blank spacing is preserved) and only grows when the text no longer fits.\nUnchecked (default): note rows shrink back to their content, dropping the blank space the source left.\n\nEither way the notes end flush with the other pages\u2019 bottom rule; what changes is how far that rule is pushed up on the last page: keeping the source heights puts it where the source had it, shrinking to content puts it lower and leaves room for more rows.", "格子提示": "Cell flags", "紅底": "Red", "橘底": "Orange", "紫底": "Purple", "綠底": "Green", "畫面檢視縮放，不影響列印，只影響螢幕上看到的大小": "On-screen zoom only — it does not affect printing", "原檔沒設對齊（Excel 的「通用」）的格會標紅底提醒人工確認。取消勾選可整批隱藏紅底。": "Cells with no alignment set in the source (Excel's \"General\") get a red background so you can check them by hand. Uncheck to hide them all.", "表格框線內卻沒有值的格會標淺橘底提醒（只在畫面上，列印、PDF 與匯出的 xlsx 都不會有）。取消勾選可整批隱藏橘底。": "Cells inside the table rules with no value get a light orange background (on screen only — never in print, the PDF or the exported xlsx). Uncheck to hide them all.", "同一欄裡對齊方式跟多數不一樣的格會標淺紫底（只在畫面上，列印、PDF 與匯出的 xlsx 都不會有）。取消勾選可整批隱藏紫底。": "Cells aligned differently from the rest of their column get a light purple background (on screen only — never in print, the PDF or the exported xlsx). Uncheck to hide them all.", "一格內混了兩種以上字型、其中有一種跟全份慣例對不上的格會標淺綠底（只在畫面上，列印、PDF 與匯出的 xlsx 都不會有）。取消勾選可整批隱藏綠底。": "Cells mixing two or more fonts where one does not match the document's convention get a light green background (on screen only — never in print, the PDF or the exported xlsx). Uncheck to hide them all.", "編輯與設定": "Editing & settings", "編輯內容": "Edit cells", "PDF 文字可編輯": "Editable PDF text", "匯出設定": "Export settings", "匯入設定": "Import settings", "重設": "Reset", "打開後可直接點資料格改字。改完不會動到你調好的列高，只有字多到裝不下時才會往上撐。\n原檔用來對齊的白色補位字會顯示成灰色，方便刪掉。": "Turn this on to click a cell and retype it. Editing leaves your row heights alone; a row only grows when the text no longer fits.\nWhite spacer characters the source used for alignment are shown in gray so you can delete them.", "分散對齊的格子原本是一個字一個元素（字距最準），存成 PDF 後在編輯器裡一字一塊、幾乎不能編。\n打勾改用 CSS 兩端對齊，整格是一段連續文字、PDF 編得動，字距由瀏覽器決定、可能跟 Excel 略有差異。": "Distributed cells are normally laid out one character per element, which gives the truest spacing but turns into one uneditable block per character in a PDF.\nCheck this to use CSS justification instead: the cell becomes one run of text that a PDF editor can handle, with spacing decided by the browser and possibly a little different from Excel.", "把目前的列高、分頁、縮放等設定匯出成 JSON 檔，下次可匯入還原": "Saves the current row heights, breaks, scaling and so on to a JSON file you can import later", "匯入之前匯出的 JSON 設定檔，還原列高、分頁等設定": "Loads a JSON settings file you exported earlier and restores the row heights, breaks and the rest", "回到 Excel 原始的列高與分頁，放棄所有調整": "Goes back to Excel's original row heights and page breaks, discarding every adjustment"};
+const EN = {"把 .xlsx 拖進來": "Drop an .xlsx here", "或": "or ", "點這裡選檔案": "click to choose a file", "版面（左右頁分欄、分頁、重複表頭、紙張邊界、列高欄寬字型框線）": "The layout — left/right page split, page breaks, repeating headers, paper margins, row heights, column widths, fonts and rules —", "全部從檔案的列印設定讀出來": "all comes straight from the workbook's own print setup", "只吃 .xlsx。舊的 .xls 請先在 Excel 裡「另存新檔 → Excel 活頁簿 (.xlsx)」，或用": "Only .xlsx is supported. For an old .xls, use Excel's Save As → Excel Workbook (.xlsx) first, or convert it with", "轉。": ".", "檔案不會上傳，全部在你這台電腦的瀏覽器裡處理。": "Nothing is uploaded — everything runs in the browser on your own machine.", "列印 / 存 PDF": "Print / Save PDF", "匯出 xlsx": "Export xlsx", "換檔案": "New file", "復原上一步（⌘Z / Ctrl+Z）。註：拖曳換列的順序不在復原範圍內": "Undo the last step (⌘Z / Ctrl+Z). Note: reordering rows by dragging is not undoable", "重做（⇧⌘Z / Ctrl+Shift+Z）": "Redo (⇧⌘Z / Ctrl+Shift+Z)", "開啟瀏覽器的列印對話框。\n目的地務必選「另存為 PDF」，選成 Right PDF／Adobe PDF 等印表機會讓整頁變圖片、PDF 裡沒有文字。\n\nPDF 上若出現不明色塊／浮水印，多半是 Chrome 擴充功能疊上去的，改用無痕視窗印一次就會消失。": "Opens the browser's print dialog.\nSet Destination to \"Save as PDF\" — picking Right PDF, Adobe PDF or any printer name rasterizes the page, leaving a PDF with no text in it.\n\nStray color blocks or watermarks in the PDF are almost always a Chrome extension painting over the page; print once from an incognito window and they disappear.", "把調好的列高與分頁寫回 xlsx，其餘內容原封不動，可回 Excel 再微調": "Writes the adjusted row heights and page breaks back into the xlsx, leaving everything else untouched, so you can keep tweaking in Excel", "關閉目前的檔案，回到拖曳載入畫面換一個檔案": "Closes the current file and returns to the drop screen so you can load another one", "單列調高：拖該列下緣，或點選後用 ↑↓（Shift×5）／直接填列高。\n拖曳資料列可換順序（亦可 Alt+↑/↓）。\n雙擊＝最小列高。\n左右頁同一列永遠同高。\n分頁：點左側標尺的累積值，或在選取列按 B。": "Resize one row: drag its bottom edge, or select it and press ↑↓ (Shift = ×5), or type a height.\nDrag a data row to reorder it (Alt+↑/↓ works too).\nDouble-click = shrink to fit.\nThe same row is always the same height on the left and right page.\nPage breaks: click a running total on the left ruler, or press B on the selected row.", "切換深色／亮色介面（只影響工具列與面板，頁面本身一律白底）": "Toggle dark / light UI (toolbar and panel only — the pages stay white)", "收合／展開左側設定面板": "Collapse / expand the settings panel", "選取的列": "Selected row", "列高": "Row height", "最小列高": "Shrink to fit", "在此分頁 (B)": "Break before (B)", "刪除": "Delete", "上線": "Top", "下線": "Bottom", "上下": "Both", "無線": "None", "目前選取列的高度（pt），可直接輸入數字修改": "Height of the selected row (pt) — type a number to change it", "把目前選取的那一列壓到文字實際需要的最小高度": "Shrinks the selected row to the smallest height its text actually needs", "在目前選取列之前插入手動分頁（快捷鍵 B），再按一次取消": "Inserts a manual page break before the selected row (shortcut B); press again to remove it", "從版面刪掉目前選取的資料列。\n復原鍵救不回來，會先問一次。\n匯出 xlsx 時原檔那一列會被設成隱藏，不是真的刪除。": "Removes the selected data row from the layout.\nUndo will not bring it back, so you get one confirmation.\nOn export the original row is marked hidden in the xlsx, not actually deleted.", "選取列只畫上框線": "Rule above the selected row only", "選取列只畫下框線": "Rule below the selected row only", "選取列上下都畫框線": "Rules above and below the selected row", "選取列不畫上下框線": "No rules above or below the selected row", "列高與分頁": "Row heights & breaks", "本頁": "This page", "平均列高": "Even heights", "全部": "All pages", "HTML 重排": "Reflow", "分頁": "Page breaks", "清除分頁": "Clear breaks", "凍結分頁": "Freeze breaks", "自動分頁": "Auto breaks", "只把這一頁的每一列壓到文字實際需要的高度": "Shrinks every row on this page to the height its text actually needs", "套用「單行列高」與「多行加高」兩個設定，再把剩下的空白平均分給所有列。\n單行列＝單行列高；多行列＝內容高＋多行加高；空白間隔列不動。\n末頁不攤平（資料少，攤了會把每列撐得很高）。\n\n改過那兩個數字後要按這裡才會生效。": "Applies the \"Single-line height\" and \"Multi-line padding\" settings, then splits the remaining slack evenly across the rows.\nSingle-line rows get the fixed height; wrapping rows get content height plus the padding; blank spacer rows are left alone.\nThe last page is not spread out (too little data — it would blow every row up).\n\nAfter changing either number, press this for it to take effect.", "把所有頁面的每一列都壓到文字實際需要的最小高度": "Shrinks every row on every page to the smallest height its text needs", "每一頁都套用「單行列高」與「多行加高」，再把剩餘空白平均分給所有列。\n末頁只做前半段，不把空白攤到列高上。\n\n改過那兩個數字後要按這裡才會生效。": "Applies \"Single-line height\" and \"Multi-line padding\" on every page, then splits the remaining slack evenly across the rows.\nThe last page only gets the first half — its slack is not spread into the row heights.\n\nAfter changing either number, press this for it to take effect.", "忽略 Excel 原始列高與分頁，全部依內容重新排版（要回原樣按「重設」）": "Ignores Excel's original row heights and breaks and re-lays out everything from the content (press Reset to go back)", "清掉所有手動分頁點，改成完全照列高自動流動分頁": "Clears every manual break and lets pages flow purely by row height", "把目前每一頁的起點通通寫成手動分頁點，並關掉自動分頁。\n之後改列高、改字級都不會讓頁面重新流動，版面就定住了。\n（列高加到塞不下時仍會強制切頁，那是防溢出，不能關）": "Turns the current first row of every page into a manual break and turns auto-breaking off.\nAfter that, changing row heights or font size will not reflow the pages — the layout is pinned.\n(Rows that no longer fit are still forced onto a new page — that overflow guard cannot be turned off.)", "打勾後分頁會依列高自動計算，列高改變時頁面會重新流動": "When checked, breaks are computed from row heights and pages reflow whenever a height changes", "選取的欄": "Selected column", "對齊與框線": "alignment & rules", "對齊": "Align", "左": "L", "中": "C", "右": "R", "散": "Dist", "齊": "Just", "框線": "Rules", "左線": "Left", "右線": "Right", "左右": "Both", "選擇要設定對齊與框線的欄位": "Choose the column whose alignment and rules you want to set", "該欄靠左對齊": "Align this column left", "該欄置中對齊": "Center this column", "該欄靠右對齊": "Align this column right", "該欄分散對齊": "Distribute this column", "該欄左右對齊（兩端對齊，換行後末行靠左）": "Justify this column (last line of a wrap stays left)", "該欄只畫左框線": "Rule on the left of this column only", "該欄只畫右框線": "Rule on the right of this column only", "該欄左右都畫框線": "Rules on both sides of this column", "該欄不畫左右框線": "No side rules on this column", "合計／備註": "Totals & notes", "末頁": "last page", "選擇末頁的合計列或備註列": "Pick the totals row or a note row on the last page", "該列的高度（pt）。改了會即時重排，末頁容量也會跟著算": "Height of that row (pt). Changing it reflows immediately and recomputes the last page's capacity", "分欄": "Split at", "範圍": "Range", "表頭到": "Header ends at row", "列": "", "選擇左右頁的分界欄位，左邊的欄歸左頁、右邊的歸右頁": "Choose where the spread splits: columns to the left go on the left page, the rest on the right", "列印範圍（A1 格式，例如 A1:T245）。\n檔案有設「列印範圍」時自動帶入；沒設就抓有資料的最大範圍。\n改這裡等於重新框要排版的區域，列高與分頁會重算。": "Print range in A1 notation, e.g. A1:T245.\nTaken from the workbook's own print area when it has one; otherwise the largest range with data.\nChanging it re-frames the area being laid out, so row heights and breaks are recomputed.", "表頭（每頁重複的標題＋欄位名稱）到第幾列為止，下一列開始算資料列。\n檔案有設「列印標題」時自動帶入；舊版 .xls 轉檔後通常沒有，要手動填。\n填 0 = 沒有表頭。": "Last row of the header (the title plus column names repeated on every page); data rows start on the next one.\nTaken from the workbook's print titles when it has them; converted .xls files usually do not, so fill it in by hand.\n0 = no header.", "文字": "Text", "字型": "Font", "原檔字型": "As in file", "微軟正黑體": "Microsoft JhengHei", "新細明體": "PMingLiU", "細明體": "MingLiU", "標楷體": "DFKai-SB", "蘋方 (PingFang)": "PingFang TC", "思源黑體": "Noto Sans CJK TC", "思源宋體": "Noto Serif CJK TC", "標題對齊": "Title align", "中縫接續": "Across the gutter", "置中": "Center", "靠左": "Left", "靠右": "Right", "字級": "Font size", "行距": "Line height", "全域字型設定，切換後自動重新計算列高": "Font for the whole document; row heights are recomputed when you switch", "設定表頭標題的對齊方式": "How the header title is aligned", "字級倍率，1 = 原始大小；調大字會變大但可能溢出格子": "Font size multiplier, 1 = original. Larger text may overflow its cell", "CSS 行距，影響同一格內多行文字之間的距離": "CSS line height — the spacing between wrapped lines inside one cell", "版面": "Layout", "縮放": "Scale", "列間距": "Row spacing", "天地線高": "Rule-to-rule height", "首列留白": "First-row gap", "單行列高": "Single-line height", "多行加高": "Multi-line padding", "線粗": "Rule width", "末頁對齊地線": "Last page ends on the bottom rule", "頁碼": "Page numbers", "Excel 的列印縮放比例，影響文字和框線的實際大小": "Excel's print scaling — it changes the real size of the text and the rules", "每一列額外墊高，等於拉開它跟下一列之間的距離；全部頁面一起套用": "Extra height added to every row, i.e. the gap to the row below; applied on all pages", "表頭天線到地線之間的總高（mm）。這個值決定每頁能塞多少資料列：\n• 資料列不夠填滿時，地線會靠一列空白列撐到這個位置\n• 資料列太多時會自動分頁\n• 預設值 = 紙張高 − 上下邊界 − 標題區高度\n• 所有頁面共用同一個值，地線才會對齊": "Total height (mm) from the header's top rule to the bottom rule. It decides how many data rows fit on a page:\n• when there are not enough rows, a filler row pushes the bottom rule down to this height\n• when there are too many, the page breaks\n• default = paper height − top/bottom margins − title block\n• every page shares one value, which is what keeps the bottom rules aligned", "每頁第一列跟表頭下邊線之間的留白（pt），只影響每頁的第一列。\n\n✓ 改了立刻重排，不必按平均列高。\n但它會從每頁容量扣掉，可能把最後一列擠到下一頁——\n調完建議再按一次「全部→平均列高」收尾。": "Space (pt) between the header's bottom rule and the first row of each page; it only affects that first row.\n\n✓ Takes effect immediately — no need to press Even heights.\nIt does come out of each page's capacity, though, so it can push the last row onto the next page — finish with All → Even heights.", "不換行的單行列統一設成這個高度（pt）。\n內容需要更高時以內容為準，不會切字。\n\n⚠ 只在按「平均列高」時才套用——改這裡不會立刻重排，要再按一次平均列高。\n按完之後手動拉過的列會脫離這個值，直到下次再按平均列高。": "Every single-line row is set to this height (pt).\nRows whose content needs more keep the taller height — text is never clipped.\n\n⚠ Only applied when you press Even heights — editing this does not reflow on its own.\nAny row you drag by hand afterwards leaves this value behind until the next Even heights.", "會換行的多行列，在內容高度之上額外留的空間（pt）。\n之後剩下的空白才平均分給所有列。\n\n⚠ 只在按「平均列高」時才套用——改這裡不會立刻重排，要再按一次平均列高。": "Extra space (pt) added above the content height of rows that wrap.\nWhatever slack is left after that is split evenly across the rows.\n\n⚠ Only applied when you press Even heights — editing this does not reflow on its own.", "天線（表頭上緣）與地線（表格下緣）的粗細，「上線／左線」等手動加的框線也用這個值。\n預設 1.5pt（原檔比這細會自動墊到 1.5，比這粗就沿用原檔）。\n\n✓ 改了立刻重排，不必按平均列高。": "Width of the top and bottom rules, and of any rule you add by hand with Top / Left and friends.\nDefault 1.5pt — thinner rules in the source are bumped up to 1.5, thicker ones are kept.\n\n✓ Takes effect immediately — no need to press Even heights.", "勾選：末頁的天地線高跟其他頁一樣，合計與備註會被包在這個高度裡，備註底部自然對齊其他頁的地線。\n不勾：末頁可以用獨立的高度值（右邊的數字），不受其他頁牽制。\n\n✓ 改了立刻重排，不必按平均列高。它改的是末頁容量。": "Checked: the last page uses the same rule-to-rule height as the rest, so the totals and notes sit inside it and the notes end flush with the other pages' bottom rule.\nUnchecked: the last page gets its own height (the number on the right), independent of the others.\n\n✓ Takes effect immediately — no need to press Even heights. It changes the last page's capacity.", "在每頁底部置中顯示頁碼（左頁奇數、右頁偶數）。預設不顯示。": "Centers a page number at the foot of every page (odd on the left, even on the right). Off by default.", "檢查": "Checks", "驗算": "Cross-foot", "原檔檢誤": "Source check", "用目前畫面上的數字重新核對：\n【階層】總計 = Σ主管 → 主管 = Σ基金（公司）→ 基金 = Σ大分類 → 大分類 = Σ各計畫\n【交叉】比照原檔 sumif：各「◯◯主管」加總、計畫別合計（一般建築及設備＋繼續＋新興）都要等於總計\n百分比欄自動排除。": "Re-adds the numbers currently on screen:\n[Hierarchy] Grand total = Σ agencies → agency = Σ funds → fund = Σ major categories → category = Σ projects\n[Cross-check] Same idea as the workbook's own SUMIFs: the agency rows, and the project-type totals, must each add up to the grand total.\nPercentage columns are skipped automatically.", "讀原檔裡「差異數」那幾列（通常放在列印範圍外的 sumif 檢誤區），檢查是不是全部為 0。\n那是 Excel 存檔時算好的值，本工具不重算公式。": "Reads the \"variance\" rows in the source file (usually a SUMIF check block outside the print area) and verifies they are all zero.\nThose are the values Excel cached on save — this tool does not recalculate formulas.", "畫面": "View", "檢視": "Zoom", "符合頁寬": "Fit width", "符合頁高": "Fit height", "自訂": "Custom", "讓整組對開（左右兩頁加上中間的裝訂縫與左側標尺）剛好塞滿視窗寬度。\n視窗變窄時會自己再縮。": "Makes the whole spread (both pages, the gutter and the left ruler) fit the window width.\nIt re-scales by itself when the window gets narrower.", "讓一頁的高度剛好塞進視窗（對開時左右兩頁同高，所以看一頁就夠）。\n視窗變矮時會自己再縮。": "Makes one page fit the window height. Both halves of a spread are the same height, so one page is enough.\nIt re-scales by itself when the window gets shorter.", "備註用原檔列高": "Keep source note heights", "跨頁重排備註": "Re-wrap across the spread", "自動跨頁重排": "Re-wrap automatically", "打勾：載入檔案、改字型／字級／欄寬之後，自動把對開頁的備註跨頁重排一次（跟按下面那顆一樣）。\n不打勾：只有按按鈕時才重排。": "Checked: after loading a file, changing fonts / font size / column widths, the spread’s notes are re-wrapped automatically (same as pressing the button below).\nUnchecked: only the button re-wraps.", "對開表的備註是一句話橫跨左右兩張紙，原檔在 Excel 裡卻是左右兩個格子各自換行——\n換到瀏覽器字型之後常常變成「左邊 2 行、右邊 1 行」，讀起來就斷了。\n\n按這裡會把左右兩半接成一段，依「左半寬 → 右半寬 → 左半寬…」逐行重排：\n• 兩半的行數一樣、每一行在同一條基線上\n• 中文標點不落行首（，。、）不擠在行尾（（「）\n• 英文單字不會被切一半\n• 沒改過字的備註也可以重排；改過字的照你改的內容排\n• 右半自己是一條新的備註（從編號或「註」開頭）時，兩半各自排，不會硬接\n\n⌘Z 可以還原。": "A spread’s notes are one sentence running across both sheets, but in the source workbook the left and right cells wrap on their own — once the browser’s fonts are used the two halves often end up with different line counts (2 on the left, 1 on the right) and the sentence reads broken.\n\nThis joins the two halves into one paragraph and lays it out line by line across “left width → right width → left width…”:\n• both halves get the same number of lines, each line on the same baseline\n• Chinese punctuation never starts a line (，。、) and never ends one (（「)\n• Latin words are never split in half\n• notes you have not edited are re-wrapped too; edited ones keep your text\n• when the right half is a new note of its own (starting with a number or “註”), the halves are wrapped separately instead\n\n⌘Z undoes it.", "勾選：每一列備註沿用原檔的列高（作者留的空白行距照留），只有字裝不下時才撐高。\n不勾（預設）：備註列跟著內容縮回，把原檔多留的空白收掉。\n\n兩種做法備註的最底部都會對齊其他頁的地線，差別在末頁的地線被往上頂多少：\n沿用原檔列高＝地線跟原檔一樣高；跟著內容縮回＝地線更低、末頁可以多放幾列。": "Checked: each note row keeps the height it has in the source (the author’s blank spacing is preserved) and only grows when the text no longer fits.\nUnchecked (default): note rows shrink back to their content, dropping the blank space the source left.\n\nEither way the notes end flush with the other pages’ bottom rule; what changes is how far that rule is pushed up on the last page: keeping the source heights puts it where the source had it, shrinking to content puts it lower and leaves room for more rows.", "紅底": "Red", "橘底": "Orange", "紫底": "Purple", "綠底": "Green", "畫面檢視縮放，不影響列印，只影響螢幕上看到的大小": "On-screen zoom only — it does not affect printing", "原檔沒設對齊（Excel 的「通用」）的格會標紅底提醒人工確認。取消勾選可整批隱藏紅底。": "Cells with no alignment set in the source (Excel's \"General\") get a red background so you can check them by hand. Uncheck to hide them all.", "表格框線內卻沒有值的格會標淺橘底提醒（只在畫面上，列印、PDF 與匯出的 xlsx 都不會有）。取消勾選可整批隱藏橘底。": "Cells inside the table rules with no value get a light orange background (on screen only — never in print, the PDF or the exported xlsx). Uncheck to hide them all.", "同一欄裡對齊方式跟多數不一樣的格會標淺紫底（只在畫面上，列印、PDF 與匯出的 xlsx 都不會有）。取消勾選可整批隱藏紫底。": "Cells aligned differently from the rest of their column get a light purple background (on screen only — never in print, the PDF or the exported xlsx). Uncheck to hide them all.", "一格內混了兩種以上字型、其中有一種跟全份慣例對不上的格會標淺綠底（只在畫面上，列印、PDF 與匯出的 xlsx 都不會有）。取消勾選可整批隱藏綠底。": "Cells mixing two or more fonts where one does not match the document's convention get a light green background (on screen only — never in print, the PDF or the exported xlsx). Uncheck to hide them all.", "編輯內容": "Edit cells", "PDF 文字可編輯": "Editable PDF text", "匯出設定": "Export settings", "匯入設定": "Import settings", "重設": "Reset", "打開後可直接點資料格改字。改完不會動到你調好的列高，只有字多到裝不下時才會往上撐。\n原檔用來對齊的白色補位字會顯示成灰色，方便刪掉。": "Turn this on to click a cell and retype it. Editing leaves your row heights alone; a row only grows when the text no longer fits.\nWhite spacer characters the source used for alignment are shown in gray so you can delete them.", "分散對齊的格子原本是一個字一個元素（字距最準），存成 PDF 後在編輯器裡一字一塊、幾乎不能編。\n打勾改用 CSS 兩端對齊，整格是一段連續文字、PDF 編得動，字距由瀏覽器決定、可能跟 Excel 略有差異。": "Distributed cells are normally laid out one character per element, which gives the truest spacing but turns into one uneditable block per character in a PDF.\nCheck this to use CSS justification instead: the cell becomes one run of text that a PDF editor can handle, with spacing decided by the browser and possibly a little different from Excel.", "把目前的列高、分頁、縮放等設定匯出成 JSON 檔，下次可匯入還原": "Saves the current row heights, breaks, scaling and so on to a JSON file you can import later", "匯入之前匯出的 JSON 設定檔，還原列高、分頁等設定": "Loads a JSON settings file you exported earlier and restores the row heights, breaks and the rest", "回到 Excel 原始的列高與分頁，放棄所有調整": "Goes back to Excel's original row heights and page breaks, discarding every adjustment", "復原": "Undo", "重做": "Redo", "說明": "Help", "按「平均列高」時套用": "Applied by Even heights", "範圍與分欄": "Range & split", "文字與版面": "Text & layout", "設定檔": "Settings file", "底色提示（打勾＝顯示）": "Color flags (checked = shown)", "沒設對齊（會印出來）": "No alignment set (prints)", "框線內沒有值": "Empty inside the rules", "對齊跟同欄不同": "Alignment differs", "混到別的字型": "Mixed fonts", "按下後出現滑桿，縮放比例自己拉，不再跟著視窗變動。": "Shows a slider so you can set the zoom yourself; it stops following the window."};
 const origText = new Map();
 // 不能直接 EN[t]：文字若剛好是 "constructor"、"toString" 這類 Object.prototype 的成員，
 // 取到的是函式，String.replace 會當成 replacement function 呼叫，畫面上就變成 "[object Object]"。
@@ -499,7 +487,7 @@ function applyLang(){
 }
 function dynLabels(){
   $('blang').textContent = $('blang2').textContent = LANG === 'en' ? '中文' : 'EN';
-  $('btheme').textContent = document.body.classList.contains('light') ? T('☀ 亮色','☀ Light') : T('🌙 深色','🌙 Dark');
+  $('btheme').textContent = document.body.classList.contains('light') ? '☀' : '🌙';
   $('sideTog').textContent = document.body.classList.contains('sideOff') ? T('▶ 設定','▶ Settings') : T('◀ 設定','◀ Settings');
   $('zone').querySelector('h1').textContent = T('把 .xlsx 拖進來','Drop an .xlsx here');
   if (D){ document.title = D.name + T(' – 對開表排版',' – Spread layout'); updateViewBtn(); populateFootSelect(); populateColAlignSelect(); render(); }
@@ -1220,6 +1208,7 @@ function showNotice(html, auto){
 
 const zone = $('zone');
 zone.onclick = () => $('file').click();
+zone.onkeydown = e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); $('file').click(); } };
 // 清掉 value：同一個檔名改過再選一次時，值沒變瀏覽器就不會觸發 change
 $('file').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) load(f); };
 // 範例：samples/ 裡的實際預算表，按了就下載並直接載入
@@ -1366,26 +1355,25 @@ function start(model, keepSettings, saved){
   document.querySelectorAll('.notice').forEach(n => n.remove());   // 上一份的提示不要疊在下面
   const notes = [];
   if (RAW._restored) notes.push(T(
-    `沿用上次手動設定的範圍 ${D.area}、表頭到第 ${D.hdrLast} 列。原檔若增減過列，請到「結構」確認。`,
-    `Using the range ${D.area} and header row ${D.hdrLast} you set last time. If rows were added or removed in the file, check them under Structure.`));
+    `沿用上次手動設定的範圍 ${D.area}、表頭到第 ${D.hdrLast} 列。原檔若增減過列，請到「範圍與分欄」確認。`,
+    `Using the range ${D.area} and header row ${D.hdrLast} you set last time. If rows were added or removed in the file, check them under Range & split.`));
   RAW._restored = false;
   if (lost) notes.push(T(
     `⚠ 原檔內容或範圍跟上次不同，有 ${lost} 處改過的字或刪掉的列對不回去，已改用原檔現在的內容。`,
     `⚠ The file or range has changed since last time: ${lost} edited cells or deleted rows no longer match and now show what is in the file.`));
-  const some = a => a.slice(0,8).join(T('、',', ')) + (a.length > 8 ? '…' : '');
-  if (D.noFmt.length) notes.push(T(
-    `⚠ 有 ${D.noFmt.length} 格原檔沒設對齊（Excel 的「通用」），靠左／靠右是依內容猜的（數字靠右、文字靠左）。<br>這些格子已標紅底（列印、PDF 與匯出的 Excel 都看得到），請確認後在原檔補上對齊；不想看到紅底可在「檢視」群組取消勾選。`,
-    `⚠ ${D.noFmt.length} cells have no alignment set in the source (Excel's "General"), so left / right was guessed from the content (numbers right, text left).<br>They are flagged with a red background, which does show up in print, the PDF and the exported Excel. Fix the alignment in the source file; to hide the red, uncheck it under View.`));
-  if (D.empties.length) notes.push(T(
-    `⚠ 有 ${D.empties.length} 格在表格框線內卻沒有值（${some(D.empties)}），已標淺橘底。<br>橘底只在畫面上顯示，列印、PDF 與匯出的 xlsx 都不會有；不想看到可在「檢視」群組取消勾選。`,
-    `⚠ ${D.empties.length} cells inside the table rules have no value (${some(D.empties)}); they are flagged light orange.<br>Orange is on screen only — never in print, the PDF or the exported xlsx. To hide it, uncheck it under View.`));
-  if (D.mixAlign.length) notes.push(T(
-    `⚠ 有 ${D.mixAlign.length} 格的對齊方式跟同一欄的多數不一樣（${some(D.mixAlign)}），已標淺紫底。<br>紫底只在畫面上顯示，列印、PDF 與匯出的 xlsx 都不會有；不想看到可在「檢視」群組取消勾選。`,
-    `⚠ ${D.mixAlign.length} cells are aligned differently from the rest of their column (${some(D.mixAlign)}); they are flagged light purple.<br>Purple is on screen only — never in print, the PDF or the exported xlsx. To hide it, uncheck it under View.`));
-  if (D.badFont.length) notes.push(T(
-    `⚠ 有 ${D.badFont.length} 格混排的字型跟全份慣例對不上（${some(D.badFont)}），已標淺綠底，滑鼠移上去會說是哪個字型。<br>綠底只在畫面上顯示，列印、PDF 與匯出的 xlsx 都不會有；不想看到可在「檢視」群組取消勾選。`,
-    `⚠ ${D.badFont.length} cells mix fonts in a way that does not match the document's convention (${some(D.badFont)}); they are flagged light green — hover to see which font.<br>Green is on screen only — never in print, the PDF or the exported xlsx. To hide it, uncheck it under View.`));
-  if (notes.length) showNotice(notes.join('<hr style="border:none;border-top:1px solid #7c3aed;margin:8px 0">'));
+  const some = a => a.slice(0,4).join(T('、',', ')) + (a.length > 4 ? '…' : '');
+  if (cutCount) notes.push(T(
+    `⚠ <b>有 ${cutCount} 格數字被欄寬切掉</b>，照這樣印會少尾數（格子下方標紅線）。<br>把「文字與版面 → 縮放」調小，或拖寬表頭的欄界。`,
+    `⚠ <b>${cutCount} numbers are cut off by their column</b> and would print with digits missing (underlined in red).<br>Lower Text & layout → Scale, or widen the column at the header.`));
+  const flags = [
+    [D.noFmt, '#ffb0b0', T('原檔沒設對齊，左右是猜的，<b>底色會印出來</b>', 'no alignment in the file, left / right was guessed — <b>this color prints</b>')],
+    [D.empties, '#ffd9a8', T('框線內沒有值', 'empty inside the table rules')],
+    [D.mixAlign, '#d9c8ff', T('對齊跟同欄多數不同', 'aligned differently from the rest of the column')],
+    [D.badFont, '#b7e4c7', T('混到別的字型', 'mixes in an unusual font')]
+  ].filter(f => f[0].length);
+  if (flags.length) notes.push(T('有幾格請確認（底色可到左側「檢查」關掉）', 'Some cells to check (turn the colors off under Checks)')
+    + flags.map(([a, c, t]) => `<div class="fl"><i style="background:${c}"></i><span>${t}${T(`：${a.length} 格（${some(a)}）`, `: ${a.length} (${some(a)})`)}</span></div>`).join(''));
+  if (notes.length) showNotice(notes.join('<hr style="border:none;border-top:1px solid var(--ui-line);margin:8px 0">'));
   if (firstTime) htmlLayout();
   undoStack = []; redoStack = []; lastSnap = JSON.stringify(S); updateUndoBtns();   // 載入時的自動排版不是使用者的動作，不進復原
 }
@@ -1750,7 +1738,6 @@ $('hdrLast').onchange = e => {
 // ---- 框線事件綁定 ----
 [['t','top'],['b','bottom'],['both','both'],['n','none']].forEach(([k, v]) => {
   $(`brb_${k}`).onclick = () => {
-    if (sel < 0){ alert(T('請先點選要設定框線的資料列','Select the data row whose rules you want to set first')); return; }
     if (!S.rowBorders) S.rowBorders = {};
     S.rowBorders[sel] = v;
     render(); store.set(S);
@@ -1847,7 +1834,6 @@ function evenOut(all){
   const pick = list => list.map((idx,n) => [idx, n === list.length-1])
                            .filter(([idx]) => all || idx.includes(sel));
   const targets = pick(pages());
-  if (!targets.length){ alert(T('先點選要調整的那一頁裡的任一列','Click any row on the page you want to adjust first')); return; }
   if (!all) pinPage(targets[0][0]);
   const multi = multiLineRows();
   const one   = S.oneLineH  != null ? +S.oneLineH  : 20;
@@ -2393,6 +2379,7 @@ function updateUndoBtns(){
   $('bredo').disabled = !redoStack.length;
 }
 
+let cutCount = 0;           // 目前有幾格數字被欄寬切掉（render 時更新）
 let headFitting = false;
 // 表頭的高度是照抄 Excel 的，但瀏覽器斷行的位置跟 Excel 不一樣，常常多出一行。
 // 表頭沒有列高可以調（工具列只調得到資料列與合計／備註），字被切掉就沒救，
@@ -2545,8 +2532,10 @@ function render(){
     });
   });
   // 先量完一輪再改 class：量與寫交錯的話，每一格都會讓整份重排一次（本檔 3000 多格）
-  const over = [];
+  const over = [], cut = [];
   document.querySelectorAll('.cw').forEach(w => {
+    // 數字被欄寬切掉（13,456,806 印成 13,456,80）比字被切掉更嚴重：看起來仍像一個正常的數字
+    if (w.scrollWidth > w.clientWidth + 1 && w.style.overflow !== 'visible' && /^[-\d,.()%\s]*\d[-\d,.()%\s]*$/.test(w.textContent)) cut.push(w);
     // 合計／備註列的高度是自己長出來的（fitFoot），行盒四捨五入常常讓 scrollHeight 比
     // clientHeight 多 1～3px，那不是被切掉、只是量測誤差；真的塞不下會由版面上緣的徽章講。
     const tol = w.closest('tr[data-f]') ? 4 : 1;
@@ -2555,7 +2544,10 @@ function render(){
     if (w.clientHeight < parseFloat(getComputedStyle(w).lineHeight)) return;
     over.push(w);
   });
-  over.forEach(w => w.classList.add('over'));
+  over.concat(cut).forEach(w => w.classList.add('over'));
+  cut.forEach(w => { w.parentElement.title = T('數字被欄寬切掉了：拖寬這一欄的表頭欄界，或把「文字與版面 → 縮放」調小',
+    'This number is cut off by the column width: widen the column at the header, or lower Text & layout → Scale'); });
+  cutCount = cut.length;
   if (sel >= 0 && sel < D.rows.length) $('rh').value = S.h[sel];
   // 表頭的字被切掉時先撐高（它會吃掉每頁容量），再處理合計／備註。
   // 兩者都只增不減，所以最多各重畫一輪就收斂。
@@ -2638,7 +2630,7 @@ function select(i){
   sel = i;
   document.querySelectorAll('tr.sel').forEach(t => t.classList.remove('sel'));
   document.querySelectorAll(`tr[data-i="${i}"]`).forEach(t => t.classList.add('sel'));
-  $('rh').disabled = i < 0; $('rh').value = i < 0 ? '' : S.h[i];
+  $('rh').value = i < 0 ? '' : S.h[i];
   updateBtnStates();
 }
 
@@ -2651,6 +2643,9 @@ const BTN_STATE = [
 ];
 function updateBtnStates(){
   if (!S) return;
+  const rn = D.rowNums[sel];      // 沒選列時是 undefined
+  $('selBox').disabled = $('bfitpage').disabled = $('beven').disabled = rn == null;
+  $('selInfo').textContent = rn == null ? T('先在畫面上點一列', 'click a row on the page first') : T(`原檔第 ${rn} 列`, `row ${rn} in the file`);
   BTN_STATE.forEach(([prefix, map, get]) => {
     const on = get();
     Object.entries(map).forEach(([v, k]) => {
@@ -2789,7 +2784,6 @@ function deleteRow(i){
   store.set(S);
 }
 $('bdel').onclick = () => {
-  if (sel < 0){ alert(T('請先點選要刪除的資料列','Select the data row you want to delete first')); return; }
   if (confirm(T(`刪除第 ${sel + 1} 列？（復原鍵救不回來）`, `Delete row ${sel + 1}? Undo will not bring it back.`))) deleteRow(sel);
 };
 
@@ -2970,7 +2964,6 @@ $('bfit').onclick = () => { if (sel >= 0){ fit(sel); render(); } };
 $('bfitall').onclick = () => { fitMany(D.rows.map((_,i) => i)); render(); };
 $('bfitpage').onclick = () => {
   const pg = pages().find(idx => idx.includes(sel));
-  if (!pg){ alert(T('先點選要調整的那一頁裡的任一列','Click any row on the page you want to adjust first')); return; }
   pinPage(pg); fitMany(pg); render();
 };
 // 「本頁」只動這一組對開：把這頁的頭尾寫成手動分頁點，列高變了也不會把別組對開的列拉過來或推過去
@@ -3023,14 +3016,17 @@ new ResizeObserver(syncBarH).observe($('bar')); syncBarH();
 const THEME_KEY = 'spread:theme';
 function setTheme(light){
   document.body.classList.toggle('light', light);
-  $('btheme').textContent = light ? T('☀ 亮色','☀ Light') : T('🌙 深色','🌙 Dark');
-  try { localStorage.setItem(THEME_KEY, light ? 'light' : 'dark'); } catch(e){}
+  $('btheme').textContent = light ? '☀' : '🌙';
 }
 let themeSaved = null;
 try { themeSaved = localStorage.getItem(THEME_KEY); } catch(e){}
 setTheme(themeSaved ? themeSaved === 'light'
                     : matchMedia('(prefers-color-scheme: light)').matches);   // 沒設定過就跟系統走
-$('btheme').onclick = () => setTheme(!document.body.classList.contains('light'));
+$('btheme').onclick = () => {
+  const light = !document.body.classList.contains('light');
+  setTheme(light);
+  try { localStorage.setItem(THEME_KEY, light ? 'light' : 'dark'); } catch(e){}   // 按過才記住；沒按過就一直跟系統走
+};
 $('sideTog').onclick = () => {
   document.body.classList.toggle('sideOff');
   $('sideTog').textContent = document.body.classList.contains('sideOff') ? T('▶ 設定','▶ Settings') : T('◀ 設定','◀ Settings');
@@ -3364,11 +3360,11 @@ $('bhint').onclick = () => {
      T('「本頁／全部 → 平均列高」把剩下的空白平均分給每一列；先設好「單行列高」「多行加高」再按。',
        'This page / All pages → Even heights spreads the slack across the rows; set Single-line height and Multi-line padding first.')],
     [T('改字','Edit text'),
-     T('「編輯與設定 → 編輯內容」打開後直接點格子改。改完不會動到你調好的列高，只有字裝不下時才往上撐。',
-       'Turn on Editing & settings → Edit cells, then click a cell and type. Your row heights are left alone; a row only grows when the text no longer fits.')],
+     T('上方「編輯內容」打開後直接點格子改。改完不會動到你調好的列高，只有字裝不下時才往上撐。',
+       'Turn on Edit cells in the toolbar, then click a cell and type. Your row heights are left alone; a row only grows when the text no longer fits.')],
     [T('檢視畫面','Zoom'),
-     T('左側「畫面 → 檢視」：符合頁寬＝整組對開塞滿視窗寬、符合頁高＝一頁塞滿視窗高、自訂＝自己拉滑桿。縮放只影響螢幕，列印一律原尺寸。',
-       'View → Zoom: Fit width makes the whole spread fill the window, Fit height makes one page fill it, Custom lets you drag the slider. Zoom is on screen only — printing is always full size.')],
+     T('上方工具列：符合頁寬＝整組對開塞滿視窗寬、符合頁高＝一頁塞滿視窗高、自訂＝自己拉滑桿。縮放只影響螢幕，列印一律原尺寸。',
+       'In the toolbar: Fit width makes the whole spread fill the window, Fit height makes one page fill it, Custom lets you drag the slider. Zoom is on screen only — printing is always full size.')],
     [T('末頁備註','Last-page notes'),
      T('末頁的合計與備註釘在底部：備註最底部對齊其他頁的地線，地線被整塊備註的高度往上頂。備註要不要沿用原檔列高，在「合計／備註」裡切換（面板上會寫出地線被頂高多少）。\n對開表的備註是一句話橫跨左右兩張紙，預設會自動跨頁重排（載入檔案、改字型字級欄寬之後各排一次），也可以按「跨頁重排備註」手動排；兩半的行數與行位就一致，要關掉自動就取消勾選。',
        'The last page pins its totals and notes to the bottom: the notes end flush with the other pages’ rule, which is pushed up by the whole note block. Switch between source and content heights under Totals & notes — the panel tells you how far the rule moves.\nA spread’s notes are one sentence across both sheets: they are re-wrapped automatically (on load, and after font, size or column-width changes), or press “Re-wrap across the spread” to do it by hand — both halves then line up. Uncheck the box to turn the automatic pass off.')],
@@ -3427,6 +3423,8 @@ $('bload').onclick = () => {
 // 選到 Right PDF／Adobe PDF 這類虛擬印表機會整頁點陣化、PDF 裡一個文字字元都沒有。
 // 只能在開對話框前把該選什麼講清楚。
 $('bprint').onclick = () => {
+  if (cutCount && !confirm(T(`有 ${cutCount} 格數字被欄寬切掉，印出來會少尾數（畫面上標紅線）。\n\n建議先把「文字與版面 → 縮放」調小或拖寬欄位。仍要繼續列印嗎？`,
+    `${cutCount} numbers are cut off by their column and will print with digits missing (underlined in red).\n\nLower Text & layout → Scale or widen the column first. Print anyway?`))) return;
   // 空格是載入時算的，這裡看現在畫面上還剩幾格沒填（編輯補上的會消失）
   const left = document.querySelectorAll('td.emptycell').length;
   if (left && !confirm(T(`還有 ${left} 格在表格框線內沒有值（畫面上標淺橘底）。\n\n橘底不會印出來。要繼續列印嗎？`,
@@ -3488,6 +3486,7 @@ function bind(){
   $('footKeep').checked = !!S.footKeep;
   $('autoReflow').checked = S.autoReflow !== false;
   if ($('wrapInfo')) $('wrapInfo').textContent = '';   // 上一次的重排訊息不带到下一份檔
+  [['nNofmt', D.noFmt], ['nEmpty', D.empties], ['nMix', D.mixAlign], ['nFont', D.badFont]].forEach(([id, a]) => $(id).textContent = a.length);
   $('hdrLast').value = D.hdrLast;
   $('parea').value = D.area;
   if (D.foot.length > 1){
@@ -3559,6 +3558,7 @@ function applyViewMode(){
 function updateViewBtn(){
   const mode = S.viewMode || 'fitH';
   document.querySelectorAll('#viewSeg button').forEach(b => b.classList.toggle('active', b.dataset.vm === mode));
+  $('zm').hidden = mode !== 'manual';      // 滑桿只有「自訂」用得到
 }
 document.querySelectorAll('#viewSeg button').forEach(b => b.onclick = () => {
   // 已經是這一種時再按一次＝照現在的視窗重算（縮放過或改過版面之後很方便）
