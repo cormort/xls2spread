@@ -149,7 +149,10 @@ first load reflows everything from the content**:
 Press "Reset" for Excel's original layout, or "Reflow" to do it again.
 
 The default for `Scale` is derived from Excel's own fitToPage algorithm (shrink the wider
-half-page to the width of the text block). Column widths are stored in the file as a count
+half-page to the width of the text block). Files that do not set fitToPage are scaled the same
+way — otherwise the columns are squeezed into the text block while the text keeps its size, and
+numbers get cut off. Files with saved settings keep their saved scale; lower "Scale" yourself, or
+press "Reset" for the new default, which discards every adjustment. Column widths are stored in the file as a count
 of characters, and converting that to a real size means multiplying by the digit width of
 the default font — a baseline that gets distorted by file conversion, so the derived value
 is off by a few percent (80.7% derived here, against 77.0% measured from LibreOffice's

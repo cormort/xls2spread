@@ -1086,8 +1086,9 @@ function buildModel(x){
   const printablePx = (pw - (x.margins.l + x.margins.r) * 25.4) / 25.4 * 96;
   const naturalPx = Math.max(...['l','r'].map(s =>
     halves[s].reduce((a,c) => a + (x.colW[c] || 8.43), 0) * mdw + 5 * halves[s].length));
-  const k = x.fitToPage ? Math.min(1, Math.round(printablePx / naturalPx * 1e4) / 1e4)
-                        : (x.scale || 100) / 100;
+  // 沒設 fitToPage 的檔案也要縮：欄位一律會被壓進版心，字若還照原比例，數字就會被欄寬切掉。
+  // 原檔自己設的縮放比例更小時照原檔的。
+  const k = Math.min(x.fitToPage ? 1 : (x.scale || 100) / 100, Math.round(printablePx / naturalPx * 1e4) / 1e4);
 
   // 偵測天線粗細：取第一列表頭的上框線樣式，地線要畫成跟它一樣粗
   let topBorderStyle = 'thin';   // 預設 thin
